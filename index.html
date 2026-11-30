@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NUY Health · Conexões para viver melhor</title>
+<meta name="description" content="O app esportivo que junta parceiros de treino, quadras, eventos, especialistas e inteligência artificial num só lugar.">
+<meta name="theme-color" content="#0B0D0E">
+<link rel="icon" href="img/favicon-32.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..118,500..800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0B0D0E;--bloco:#15191B;--bloco2:#1B2023;--linha:rgba(255,255,255,.10);
+  --tx:#F4F7F5;--mut:#9BA3A0;--verde:#8BE04E;--verde-dk:#6FC23A;
+  --t:'Archivo',system-ui,sans-serif;--b:'Manrope',system-ui,sans-serif;
+  --ease:cubic-bezier(.65,0,.35,1);
+  /* movimento: entradas com ease-out forte, deslocamentos com in-out */
+  --e-out:cubic-bezier(.23,1,.32,1);--e-io:cubic-bezier(.77,0,.175,1);--e-expo:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:90px}
+body{background:var(--bg);color:var(--tx);font-family:var(--b);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip}
+img,svg,video{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--verde);outline-offset:3px}
+.wrap{width:min(1200px,100% - 48px);margin:0 auto}
+.pular{position:absolute;left:-999px;top:8px;z-index:100;background:var(--verde);color:#0B0D0E;padding:10px 16px;font-weight:700}
+.pular:focus{left:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* tipografia no estilo Profi: títulos firmes, rótulos pequenos espaçados */
+.rot{font-family:var(--t);font-size:11.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--mut)}
+.rot.v{color:var(--verde)}
+h1,h2,h3{font-family:var(--t);font-weight:700;letter-spacing:-.015em;line-height:1.08}
+h1{font-size:clamp(38px,4.6vw,64px)}
+h2{font-size:clamp(30px,3.4vw,46px)}
+h3{font-size:clamp(22px,2vw,28px)}
+p{color:var(--mut)}
+
+/* botões retos */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 26px;font-family:var(--t);font-size:12.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;transition:color .2s ease,border-color .2s ease,transform .16s var(--e-out)}
+.btn:active{transform:scale(.97)}
+.btn-v{position:relative;isolation:isolate;overflow:hidden;background:var(--verde);color:#0B0D0E}
+.btn-v:before{content:"";position:absolute;inset:0;z-index:-1;background:#B8F38F;clip-path:inset(0 100% 0 0);transition:clip-path .45s var(--e-out)}
+.btn-o{border:1px solid rgba(255,255,255,.35);color:var(--tx)}
+@media (hover:hover){
+  .btn-v:hover:before{clip-path:inset(0 0 0 0)}
+  .btn-o:hover{border-color:var(--verde);color:var(--verde)}
+}
+.link{display:inline-flex;min-height:44px;align-items:center;font-family:var(--t);font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--tx);background:linear-gradient(var(--verde),var(--verde)) left calc(100% - 10px)/28% 2px no-repeat;transition:background-size .4s var(--e-out),color .2s ease}
+@media (hover:hover){.link:hover{color:var(--verde);background-size:100% 2px}}
+
+/* faixa e menu */
+.faixa{background:var(--verde);color:#0B0D0E;font-family:var(--t);font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.faixa .wrap{display:flex;justify-content:space-between;gap:16px;padding:9px 0}
+.faixa b{font-weight:800}
+.nav{position:sticky;top:0;z-index:50;background:rgba(11,13,14,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .3s}
+.nav.sombra{border-bottom-color:var(--linha)}
+.nav .wrap{display:flex;align-items:center;gap:20px;height:76px}
+.nav .logo{padding:8px 0}
+.nav .logo img{height:34px;width:auto}
+/* logo grande da abertura: com movimento, ela "voa" até o header ao rolar e o logo do header só aparece quando ela chega */
+.ab-logo{position:relative;z-index:60;width:min(100%,440px);margin-top:clamp(30px,4vw,52px);transform-origin:0 0;pointer-events:none}
+.voo .nav .logo img{opacity:0}
+.voo .nav.chegou .logo img{opacity:1}
+.voo .ab-logo.foi{visibility:hidden}
+.nav ul{display:flex;list-style:none;gap:4px}
+.nav ul a{position:relative;display:block;padding:12px 12px;font-family:var(--t);font-size:11.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#C9D0CD;transition:color .2s ease}
+.nav ul a:after{content:"";position:absolute;left:12px;right:12px;bottom:7px;height:1px;background:var(--verde);transform:scaleX(0);transform-origin:right;transition:transform .35s var(--e-out)}
+@media (hover:hover){.nav ul a:hover{color:var(--tx)}.nav ul a:hover:after{transform:scaleX(1);transform-origin:left}}
+.nav .btn{min-height:44px;padding:0 18px;font-size:11.5px}
+.menu-btn{display:none;min-height:44px;padding:0 16px;border:1px solid rgba(255,255,255,.3);font-family:var(--t);font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+.folha{position:fixed;inset:0;z-index:70;background:var(--bg);padding:90px 24px 30px;display:grid;align-content:start;visibility:hidden;opacity:0;transition:opacity .3s,visibility .3s}
+.folha.on{visibility:visible;opacity:1}
+.folha a{font-family:var(--t);font-size:28px;font-weight:700;padding:14px 0;border-bottom:1px solid var(--linha)}
+.folha .btn{margin-top:24px;font-size:13px;border:0}
+.folha .fechar{position:absolute;right:20px;top:18px;min-height:44px;padding:0 16px;border:1px solid rgba(255,255,255,.3);font-family:var(--t);font-size:11px;font-weight:800;letter-spacing:.18em}
+
+/* blocos: revelação por recorte */
+.rev{overflow:hidden;position:relative}
+.rev img{width:100%;height:100%;object-fit:cover}
+
+/* ABERTURA: título expandido gigante que invade a foto */
+.hero{--h:clamp(40px,6.9vw,112px);--g:24px;position:relative;padding-top:clamp(20px,3vw,48px);overflow:clip}
+.hero .topo-h{display:flex;justify-content:space-between;align-items:baseline;gap:24px;margin-bottom:clamp(14px,1.8vw,26px)}
+.hero h1{position:relative;z-index:2;font-size:var(--h);font-weight:800;font-stretch:118%;text-transform:uppercase;line-height:.9;letter-spacing:-.025em;pointer-events:none}
+/* 4 palavras, cada uma na sua máscara; a máscara sobe .14em para não cortar o til de CONEXÕES */
+.hero h1 .par{display:block}
+.hero h1 .p2{text-align:right}
+.hero h1 .l{display:inline-block;vertical-align:top;overflow:hidden;padding:.14em 0 .05em;margin-top:-.14em}
+.hero h1 .l>span{display:block}
+.hero h1 .p2 .l>span{text-shadow:0 2px 30px rgba(11,13,14,.35)}
+/* palco: texto à esquerda logo abaixo do título, foto sangrando até a borda direita */
+.hero .palco{display:grid;grid-template-columns:minmax(var(--g),1fr) minmax(0,520px) minmax(32px,72px) minmax(0,608px) minmax(var(--g),1fr);margin-top:calc(var(--h) * -.62)}
+.hero .foto{grid-column:4/6;grid-row:1;position:relative;height:clamp(400px,66vh,720px);overflow:hidden}
+.hero .foto img{width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.hero .foto:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,13,14,.55),rgba(11,13,14,0) 38%)}
+.hero .texto{grid-column:2/3;grid-row:1;align-self:start;padding:calc(var(--h) * .62 + 28px) 0 0}
+.hero .texto p{font-size:17px;line-height:1.55;max-width:400px;margin-bottom:28px}
+.hero .acoes{display:flex;align-items:center;gap:12px 28px;flex-wrap:wrap}
+/* entrada da abertura em CSS puro: não espera os scripts carregarem (LCP) */
+@media (prefers-reduced-motion:no-preference){
+  .hero .topo-h{animation:h-sobe .7s var(--e-expo) both}
+  .hero h1 .l>span{animation:h-linha 1s var(--e-expo) both}
+  .hero h1 .l:nth-child(2)>span{animation-delay:.09s}
+  .hero h1 .p2 .l:nth-child(1)>span{animation-delay:.18s}
+  .hero h1 .p2 .l:nth-child(2)>span{animation-delay:.27s}
+  .hero .foto{animation:h-abre 1.1s var(--e-expo) .12s both}
+  .hero .foto img{animation:h-assenta 1.6s cubic-bezier(.22,1,.36,1) .12s both}
+  .hero .texto{animation:h-sobe .7s var(--e-expo) .38s backwards}
+}
+@keyframes h-linha{from{transform:translateY(115%)}}
+@keyframes h-abre{from{clip-path:inset(100% 0 0 0)}}
+@keyframes h-assenta{from{transform:scale(1.14)}}
+@keyframes h-sobe{from{opacity:0;transform:translateY(14px)}}
+
+/* MODALIDADES: lista tipográfica grande (computador) / faixa que desliza (toque e telas menores) */
+.modal{padding:clamp(96px,11vw,160px) 0 clamp(80px,9vw,130px)}
+.m-cab{display:grid;grid-template-columns:1fr 1fr;gap:24px 48px;align-items:end;margin-bottom:clamp(36px,4.4vw,64px)}
+.m-cab h2{margin-top:12px;max-width:560px}
+.m-cab p.m-sub{font-size:16.5px;max-width:420px;justify-self:end}
+.m-lista{list-style:none;border-bottom:1px solid var(--linha)}
+.m-lista>li{border-top:1px solid var(--linha)}
+/* cada esporte leva ao formulário do lançamento */
+.m-item{position:relative;display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:24px;padding:clamp(14px,1.6vw,22px) 0}
+.m-item:focus-visible{outline-offset:-2px}
+.m-txt{display:contents}
+.m-nome{font-family:var(--t);font-weight:800;font-stretch:118%;text-transform:uppercase;font-size:clamp(40px,6vw,96px);line-height:.95;letter-spacing:-.025em;color:var(--tx);transition:opacity .3s ease}
+.m-desc{display:flex;align-items:center;justify-content:flex-end;gap:12px;font-size:15px;color:var(--mut);text-align:right;max-width:320px;transition:color .3s ease}
+.m-seta{width:18px;height:18px;flex:none;color:var(--verde);transition:transform .35s var(--e-out)}
+.m-item img{display:none}
+/* enquadramento de cada foto no recorte vertical 4:5 (vale também para a foto do cursor) */
+[data-k="volei"] img,.m-cursor img[data-k="volei"]{object-position:30% 50%}
+[data-k="pedal"] img,.m-cursor img[data-k="pedal"]{object-position:40% 50%}
+[data-k="natacao"] img,.m-cursor img[data-k="natacao"]{object-position:40% 50%}
+[data-k="academia"] img,.m-cursor img[data-k="academia"]{object-position:55% 50%}
+/* foco: no computador com mouse, as outras modalidades recuam (teclado também) */
+@media (hover:hover) and (pointer:fine) and (min-width:961px){
+  .m-lista:has(.m-item:hover,.m-item:focus-visible) .m-item:not(:hover,:focus-visible) .m-nome{opacity:.32}
+  .m-item:hover .m-desc,.m-item:focus-visible .m-desc{color:var(--tx)}
+  .m-item:hover .m-seta,.m-item:focus-visible .m-seta{transform:translateX(6px)}
+}
+/* foto que segue o cursor (computador com mouse; montada pelo script) */
+.m-cursor{position:fixed;left:0;top:0;z-index:40;width:clamp(170px,16vw,260px);aspect-ratio:4/5;pointer-events:none;visibility:hidden;overflow:hidden}
+.m-cursor img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;clip-path:inset(100% 0 0 0)}
+/* faixa de cartões: telas menores E qualquer tela sem mouse (iPad na horizontal) */
+@media (max-width:960px),(hover:none){
+  .modal{--gm:24px}
+  .m-cab{grid-template-columns:1fr}
+  .m-cab p.m-sub{justify-self:start}
+  .m-lista{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--gm);padding:0 var(--gm) 4px;margin:0 calc(var(--gm) * -1);border:0;scrollbar-width:none}
+  .m-lista::-webkit-scrollbar{display:none}
+  .m-lista:focus-visible{outline-offset:-2px}
+  .m-lista>li{flex:0 0 min(74%,320px);border:0;scroll-snap-align:start}
+  .m-item{display:block;aspect-ratio:4/5;padding:0;overflow:hidden;background:var(--bloco)}
+  .m-item img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .m-item:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,13,14,0) 40%,rgba(11,13,14,.9))}
+  /* nome e descrição num bloco preso à base que cresce para cima: nunca colidem */
+  .m-txt{position:absolute;z-index:1;left:18px;right:18px;bottom:18px;display:grid;gap:8px}
+  .m-nome{font-size:clamp(30px,8.4vw,44px);font-stretch:100%}
+  .m-desc{justify-content:space-between;max-width:none;text-align:left;font-size:14.5px;line-height:1.4;color:#DDE3E0}
+}
+/* com mouse em janela estreita: barra fina para conseguir rolar a faixa */
+@media (max-width:960px) and (pointer:fine){
+  .m-lista{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent;padding-bottom:14px}
+  .m-lista::-webkit-scrollbar{display:block;height:6px}
+  .m-lista::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22)}
+}
+@media (max-width:620px){.modal{--gm:16px}}
+
+/* O APP: manifesto que acende palavra por palavra com a rolagem, depois foto + 3 pontos */
+.sobre{padding:clamp(72px,8vw,120px) 0 clamp(96px,11vw,160px);border-top:1px solid var(--linha)}
+.manif{margin:18px 0 clamp(56px,7vw,104px);max-width:1120px;font-family:var(--t);font-weight:700;font-size:clamp(28px,3.7vw,58px);line-height:1.12;letter-spacing:-.02em;color:var(--tx);text-wrap:pretty}
+.manif em{font-style:normal;color:var(--verde)}
+.manif .w{display:inline}
+/* 3 princípios em colunas com fio verde no topo */
+.s-pontos{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:32px clamp(28px,4vw,64px)}
+.s-pontos li{display:grid;gap:10px;padding-top:20px;border-top:2px solid var(--verde)}
+.s-pontos b{font-family:var(--t);font-size:clamp(22px,2vw,30px);font-weight:800;font-stretch:112%;line-height:1.1;letter-spacing:-.02em;color:var(--tx)}
+.s-pontos span{font-size:15.5px;color:var(--mut);max-width:320px}
+
+/* FUNÇÕES: lista numerada + uma moldura que fica parada e troca de foto com a rolagem.
+   Base (celular, sem JS ou com menos movimento): cada função com a própria foto, empilhadas. */
+.funcoes{padding:clamp(96px,10vw,150px) 0 clamp(80px,9vw,130px);background:var(--bloco2)}
+.f-cab{display:grid;grid-template-columns:1fr 1fr;gap:20px 48px;align-items:end;margin-bottom:clamp(40px,5vw,72px)}
+.f-cab h2{margin-top:12px;max-width:560px}
+.f-cab p:last-child{max-width:400px;justify-self:end;font-size:16.5px}
+.f-lista{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:56px 48px}
+.f-img{aspect-ratio:16/10;margin-bottom:22px}
+.f-num{display:block;font-family:var(--t);font-size:12px;font-weight:700;letter-spacing:.2em;color:var(--verde);margin-bottom:12px}
+.f-txt h3{font-size:clamp(26px,2.6vw,40px);font-stretch:112%;letter-spacing:-.02em;margin-bottom:12px}
+.f-txt p{font-size:16px;max-width:440px}
+.f-plano{margin-top:18px;font-size:13.5px!important;color:var(--mut)}
+.f-plano b{font-family:var(--t);font-weight:700;color:var(--tx)}
+[data-f="consulta"]{object-position:40% 50%}
+.f-moldura{display:none}
+/* modo palco (computador com movimento): o script liga .f-fixo na seção */
+.f-fixo .f-palco{display:grid;grid-template-columns:5fr 6fr;gap:clamp(48px,6vw,110px)}
+.f-fixo .f-lista{display:block;grid-column:1;grid-row:1}
+.f-fixo .f-img{display:none}
+.f-fixo .f-item{min-height:46vh;display:flex;align-items:center;border-top:1px solid var(--linha)}
+.f-fixo .f-item:last-child{border-bottom:1px solid var(--linha)}
+/* inativo apaga por cor (h3 continua legível, ~6:1) e não por opacidade geral */
+.f-fixo .f-txt h3{transition:color .45s ease}
+.f-fixo .f-txt p{transition:color .45s ease}
+.f-fixo .f-num{transition:opacity .45s ease}
+.f-fixo .f-item:not(.on) h3{color:var(--mut)}
+.f-fixo .f-item:not(.on) .f-txt p{color:#8A928F}
+.f-fixo .f-item:not(.on) .f-num{opacity:.6}
+.f-fixo .f-moldura{display:block;grid-column:2;grid-row:1;position:sticky;top:calc(50vh - min(34vh,280px) + 38px);align-self:start;height:min(68vh,560px);overflow:hidden;background:var(--bg)}
+.f-moldura img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.f-moldura img:not(:first-of-type){clip-path:inset(100% 0 0 0)}
+.f-cont{position:absolute;z-index:3;left:20px;bottom:18px;font-family:var(--t);font-size:12px;font-weight:700;letter-spacing:.2em;color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.6)}
+
+
+
+/* DÚVIDAS em duas colunas */
+/* DÚVIDAS: título fixo à esquerda, perguntas numa coluna; a resposta abre com altura animada */
+.faq{padding:clamp(96px,11vw,160px) 0 clamp(80px,9vw,130px);background:var(--bloco2)}
+.faq .cols{display:grid;grid-template-columns:4fr 8fr;gap:40px clamp(48px,7vw,120px);align-items:start}
+.faq .cab{position:sticky;top:120px}
+.faq .cab h2{font-size:clamp(40px,5vw,76px);font-weight:800;font-stretch:112%;letter-spacing:-.03em;margin:12px 0 20px}
+.faq .cab h2+p{font-size:15.5px;margin-bottom:4px}
+.qa{border-bottom:1px solid var(--linha)}
+.qa:first-child{border-top:1px solid var(--linha)}
+.qa h3{font-family:var(--b);font-size:clamp(16.5px,1.35vw,19px);font-weight:700;letter-spacing:0;line-height:1.35}
+.qa button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:24px;min-height:72px;padding:20px 0;text-align:left;color:var(--tx);font:inherit;font-weight:700;cursor:pointer;transition:color .2s ease}
+@media (hover:hover){.qa button:hover{color:var(--verde)}}
+.qa button i{position:relative;width:14px;height:14px;flex:none}
+.qa button i:before,.qa button i:after{content:"";position:absolute;left:0;top:6px;width:14px;height:2px;background:currentColor;transition:transform .35s var(--e-out)}
+.qa button i:after{transform:rotate(90deg)}
+.qa button[aria-expanded="true"] i:after{transform:rotate(0)}
+/* altura de 0 até o conteúdo com grid-template-rows (0fr → 1fr); fechada, sai da árvore de acessibilidade */
+.qa .resp{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--e-out)}
+.qa .resp>div{overflow:hidden;visibility:hidden;transition:visibility .4s}
+.qa.on .resp{grid-template-rows:1fr}
+.qa.on .resp>div{visibility:visible}
+.qa .resp p{padding:0 0 24px;font-size:15.5px;max-width:560px}
+.qa .resp a{color:var(--verde)}
+
+/* PARCEIROS */
+/* PARCEIROS: linhas editoriais (tipo de parceiro grande | o que ganha) em vez de 3 cartões */
+.parc{padding:clamp(96px,11vw,160px) 0 clamp(80px,9vw,130px)}
+.parc .topo-p{display:grid;grid-template-columns:7fr 5fr;gap:24px 64px;align-items:end;margin-bottom:clamp(40px,5vw,72px)}
+.parc h2{margin-top:12px;max-width:640px}
+.parc .topo-p p{font-size:16.5px;max-width:420px}
+.pgrid{border-bottom:1px solid var(--linha)}
+.pgrid article{display:grid;grid-template-columns:5fr 7fr;gap:16px 64px;align-items:baseline;padding:clamp(26px,3vw,40px) 0;border-top:1px solid var(--linha)}
+.pgrid h3{font-size:clamp(26px,3vw,44px);font-weight:800;font-stretch:112%;letter-spacing:-.025em}
+.pgrid ul{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:12px 28px;font-size:15px;line-height:1.45;color:#C3CAC7}
+.pgrid li{padding-top:12px;border-top:1px solid var(--linha)}
+.pgrid h3 small{display:block;margin-top:10px;font-family:var(--b);font-size:15px;font-weight:500;font-stretch:100%;letter-spacing:0;color:var(--mut)}
+.parc .acoes-p{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;margin-top:clamp(36px,4vw,56px)}
+.parc .acoes-p span{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;font-size:14.5px;color:var(--mut)}
+.parc .acoes-p a.tx{display:inline-flex;min-height:44px;align-items:center;color:var(--tx);font-weight:700;text-decoration:underline;text-decoration-color:rgba(139,224,78,.6);text-underline-offset:4px}
+.aviso-fun{font-size:13.5px;color:var(--mut);margin-top:32px}
+/* PLANOS sobre faixa de foto */
+/* PLANOS: a única superfície clara da página (respiro depois do escuro), tabela de comparação */
+.planos{--esc:#0B0D0E;--cinza:#4A5450;--fio:rgba(11,13,14,.12);padding:clamp(96px,11vw,160px) 0 clamp(80px,9vw,130px);background:#F4F7F5;color:var(--esc)}
+.planos p{color:var(--cinza)}
+.planos .rot{color:var(--cinza)}
+.planos :focus-visible{outline-color:var(--esc)}
+.p-topo{display:grid;grid-template-columns:7fr 5fr;gap:28px 64px;align-items:end;margin-bottom:clamp(48px,6vw,88px)}
+.p-topo h2{grid-column:1;margin-top:12px;font-size:clamp(38px,5.4vw,84px);font-weight:800;font-stretch:112%;line-height:.95;letter-spacing:-.03em;color:var(--esc)}
+.p-lado p{font-size:16.5px;max-width:420px;margin-bottom:26px}
+.p-tab{width:100%;border-collapse:collapse;font-size:15px}
+.p-tab th,.p-tab td{padding:16px 18px;border-bottom:1px solid var(--fio);text-align:center;vertical-align:middle}
+.p-tab th:first-child,.p-tab td:first-child{text-align:left;padding-left:0}
+.p-tab thead th{vertical-align:bottom;padding-top:28px;padding-bottom:22px;border-bottom:1px solid var(--esc)}
+.p-tab thead b{display:block;font-family:var(--t);font-weight:800;font-stretch:112%;font-size:clamp(20px,1.9vw,28px);letter-spacing:-.02em;color:var(--esc)}
+.p-tab thead small{display:block;margin-top:4px;font-size:12.5px;font-weight:500;color:var(--cinza)}
+.p-tab tbody th{font-weight:600;color:var(--esc)}
+.p-tab td{color:var(--cinza);font-size:14px}
+.p-tab svg{width:20px;height:20px;margin:0 auto;color:var(--esc)}
+.p-tab .nao{color:#6B7470}
+/* na superfície clara o CTA vira escuro com texto verde (verde sobre claro dava 1,5:1) */
+.planos .btn-v{background:var(--esc);color:var(--verde)}
+.planos .btn-v:before{background:var(--verde)}
+@media (hover:hover){.planos .btn-v:hover{color:var(--esc)}}
+.p-tab .dest{background:rgba(139,224,78,.2)}
+.p-tab thead .dest{position:relative}
+.p-tag{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);padding:5px 10px;background:var(--esc);color:var(--verde);font-family:var(--t);font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
+.p-chave{display:none}
+.planos .nota{margin-top:28px;font-size:13.5px}
+/* celular: um plano de cada vez, escolhido no seletor */
+@media (max-width:760px){
+  .p-topo{grid-template-columns:1fr}
+  .p-chave{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--esc);margin-bottom:8px}
+  .p-chave button{position:relative;min-height:48px;font-family:var(--t);font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--esc);transition:background .2s ease,color .2s ease}
+  .p-chave button+button{border-left:1px solid var(--esc)}
+  .p-chave button[aria-pressed="true"]{background:var(--esc);color:var(--verde)}
+  .p-tab [data-c]{display:none}
+  .p-tab[data-sel="0"] [data-c="0"],.p-tab[data-sel="1"] [data-c="1"],.p-tab[data-sel="2"] [data-c="2"],.p-tab[data-sel="3"] [data-c="3"]{display:table-cell}
+  .p-tab th,.p-tab td{padding:14px 12px}
+  .p-tab td{width:34%}
+  .p-tag{display:none}
+  /* o plano recomendado ganha um ponto verde no seletor */
+  .p-chave button[data-c="2"]:after{content:"";position:absolute;top:7px;right:7px;width:6px;height:6px;background:var(--verde)}
+}
+
+/* MOSAICO final */
+/* CONTATO: fechamento tipográfico; o título gigante ecoa a abertura */
+.fim{padding:clamp(110px,13vw,190px) 0 clamp(64px,7vw,100px);overflow:clip}
+/* título em 3 linhas à esquerda, logo animada à direita */
+.fim-topo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(32px,5vw,88px);align-items:center;margin:16px 0 clamp(40px,4.4vw,64px)}
+.fim-titulo{container-type:inline-size}
+/* tamanho pela largura da coluna (cqi): "TREINAR" sempre cabe, em qualquer tela */
+.fim h2{font-size:clamp(44px,7vw,120px);font-size:17cqi;font-weight:800;font-stretch:118%;text-transform:uppercase;line-height:.88;letter-spacing:-.03em}
+.fim h2 span{display:block}
+.fim h2 span:last-child{color:var(--verde)}
+/* LOGO em SVG (reconstruída da imagem aprovada, `img/logo-nuy-vetor.svg`): o N se desenha, a rede se forma */
+.fim-logo-cena{justify-self:end;width:100%;max-width:520px}
+/* duas camadas com o mesmo viewBox: fundo (névoa + halo desfocado, parado depois da entrada) e frente (animável);
+   assim o ímã do cursor não força recalcular o desfoque a cada quadro */
+.fim-logo{position:relative}
+.fim-logo .lg-svg{display:block;width:100%;height:auto;overflow:visible}
+.fim-logo .lg-fundo{position:absolute;inset:0}
+.fim-logo .lg-frente{position:relative}
+/* nós e traços escalam a partir do próprio centro / da ponta grossa (direita) */
+.lg-svg .nuy-nos circle{transform-box:fill-box;transform-origin:center}
+.lg-svg .nuy-tracos path{transform-box:fill-box;transform-origin:100% 50%}
+.fim-acao{display:flex;flex-wrap:wrap;align-items:center;gap:18px 32px;padding-bottom:clamp(56px,6vw,88px);border-bottom:1px solid var(--linha)}
+.fim-acao p{font-size:16.5px;max-width:380px}
+.fim-canais{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:28px 48px;padding-top:clamp(32px,3.6vw,48px)}
+.fim-canais .rot{margin-bottom:10px}
+/* traço curto mostra que é link (também no toque); estende até o fim no hover */
+.canal{display:inline-flex;min-height:44px;align-items:center;font-family:var(--t);font-size:clamp(20px,1.9vw,28px);font-weight:700;letter-spacing:-.01em;color:var(--tx);background:linear-gradient(var(--verde),var(--verde)) left calc(100% - 4px)/28px 2px no-repeat;transition:background-size .45s var(--e-out),color .2s ease}
+.canal-email{font-size:clamp(18px,1.6vw,24px)}
+@media (hover:hover){.canal:hover{background-size:100% 2px}}
+.canal-mudo{font-family:var(--t);font-size:clamp(20px,1.9vw,28px);font-weight:700;color:var(--mut)}
+
+/* rodapé */
+.rod{border-top:1px solid var(--linha);padding:34px 0 40px}
+.rod .wrap{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:20px}
+.rod nav{display:flex;gap:6px;flex-wrap:wrap}
+.rod nav[aria-label="Legal"]{justify-content:flex-end}
+.rod nav a{min-height:44px;display:inline-flex;align-items:center;padding:12px 10px;font-family:var(--t);font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#C9D0CD}
+@media (hover:hover){.rod nav a:hover{color:var(--verde)}}
+.topo{width:48px;height:48px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.3)}
+.topo svg{width:18px;height:18px}
+.rod .base{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;border-top:1px solid var(--linha);padding-top:24px;margin-top:10px;font-size:12.5px;color:var(--mut)}
+.rod .base img{height:40px;width:auto}
+
+/* estado inicial das animações (só com JS e sem pedido de menos movimento) */
+.js .sobe{opacity:0;transform:translateY(14px)}
+.js .rev{clip-path:inset(0 0 0 100%)}
+.js .rev.da-esq{clip-path:inset(0 100% 0 0)}
+.js .rev img{transform:scale(1.12)}
+
+/* CELULAR */
+@media (max-width:960px){
+  .nav nav,.nav .btn{display:none}
+  .menu-btn{display:block;margin-left:auto}
+  /* celular: título vira cartaz em 4 linhas (CONEXÕES / PARA / VIVER / MELHOR.) */
+  .hero{--h:clamp(44px,14.6vw,84px)}
+  .hero h1{font-stretch:100%;line-height:.88}
+  .hero h1 .l{display:block}
+  .hero h1 .p2{text-align:left}
+  .hero .topo-h .rot:last-child{display:none}
+  .hero .palco{display:block;margin-top:calc(var(--h) * -.5)}
+  .hero .foto{height:clamp(200px,26svh,340px);margin-left:var(--g)}
+  .hero .texto{padding:26px var(--g) 0}
+  .hero .texto p{font-size:16px;margin-bottom:22px}
+  .s-pontos{grid-template-columns:1fr;gap:28px}
+  .f-cab{grid-template-columns:1fr}
+  .f-cab p:last-child{justify-self:start}
+  .f-lista{grid-template-columns:1fr;gap:48px}
+  .faq .cols{grid-template-columns:1fr}
+  .faq .cab{position:static}
+  .pgrid article{grid-template-columns:1fr}
+  .pgrid ul{grid-template-columns:1fr;gap:10px}
+  .pgrid li{padding:0 0 0 16px;border-top:0;border-left:1px solid var(--linha)}
+  .fim-canais{grid-template-columns:1fr}
+  .fim-topo{grid-template-columns:1fr;gap:36px}
+  .fim-logo-cena{justify-self:start;width:min(64%,300px)}
+  .ab-logo{width:min(78%,340px);margin-top:30px}
+  /* logo pequena: linhas e nós da rede mais grossos para não virarem chuvisco */
+  .lg-frente .nuy-linhas{stroke-width:2.6}
+  .lg-frente .nuy-nos{stroke:#e87b22;stroke-width:3}
+  .fim h2{font-stretch:100%;font-size:clamp(44px,15vw,120px);font-size:19cqi}
+  .rod .wrap{grid-template-columns:1fr;justify-items:center;text-align:center}
+  .rod nav,.rod nav[aria-label="Legal"]{justify-content:center}
+}
+@media (max-width:620px){
+  .faixa .wrap span:last-child{display:none}
+  .faixa .wrap{justify-content:center}
+  .wrap{width:min(1200px,100% - 32px)}
+  .hero{--g:16px}
+  .hero .topo-h{display:none}
+  .hero .acoes .btn-v{width:100%;padding:0 18px;letter-spacing:.1em}
+  .rot,.faixa{font-size:12px;letter-spacing:.14em}
+  .f-lista{gap:36px}
+  .f-img{aspect-ratio:16/9;margin-bottom:18px}
+  .f-plano{font-size:14px!important}
+  .fim-acao .btn-v,.sobre .btn-v,.p-lado .btn-v,.parc .acoes-p .btn-v,.folha .btn-v{width:100%;padding:0 16px;letter-spacing:.1em}
+  .parc .topo-p{grid-template-columns:1fr;gap:16px}
+}
+@media print{.js .sobe{opacity:1;transform:none}.js .rev,.js .rev.da-esq{clip-path:none}.js .rev img{transform:none}.hero *{animation:none!important}}
+@media (prefers-reduced-motion:reduce){
+  .m-nome,.m-desc,.m-seta,.qa .resp,.qa .resp>div,.canal{transition:none}
+  .js .sobe{opacity:1;transform:none}
+  .js .rev,.js .rev.da-esq{clip-path:none}
+  .js .rev img{transform:none}
+  .btn,.btn-v:before,.nav ul a:after,.link{transition:none}
+}
+</style>
+<script>document.documentElement.classList.add('js');setTimeout(()=>{if(!window.__anim)document.documentElement.classList.remove('js')},1800)</script>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<div class="faixa"><div class="wrap"><span>Pré-lançamento em <b>Itabaiana/SE</b></span><span>Comercial: <a href="tel:+5579991146836"><b>(79) 99114-6836</b></a></span></div></div>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="logo" href="#topo" aria-label="NUY Health, início"><img src="img/logo-nuy-vetor.svg" alt="NUY Health" width="874" height="358"></a>
+    <nav aria-label="Principal" style="margin-left:auto"><ul>
+      <li><a href="#sobre">O app</a></li>
+      <li><a href="#funcoes">Funções</a></li>
+      <li><a href="#planos">Planos</a></li>
+      <li><a href="#parceiros">Parceiros</a></li>
+      <li><a href="#duvidas">Dúvidas</a></li>
+      <li><a href="#contato">Contato</a></li>
+    </ul></nav>
+    <a class="btn btn-o" href="#contato" data-form="lancamento">Participar do lançamento</a>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="folha">Menu</button>
+  </div>
+</header>
+<div class="folha" id="folha" aria-label="Menu" role="dialog" aria-modal="true"><nav aria-label="Menu" style="display:grid">
+  <button class="fechar" id="menuFechar">Fechar</button>
+  <a href="#sobre">O app</a><a href="#funcoes">Funções</a><a href="#planos">Planos</a><a href="#parceiros">Parceiros</a><a href="#duvidas">Dúvidas</a><a href="#contato">Contato</a>
+  <a class="btn btn-v" href="#contato" data-form="lancamento">Quero participar do lançamento</a>
+</nav></div>
+
+<main id="conteudo">
+
+<!-- ABERTURA -->
+<section class="hero" id="topo" aria-labelledby="hTit">
+  <div class="wrap">
+    <div class="topo-h"><p class="rot v">Pré-lançamento · Itabaiana/SE</p><p class="rot">O app esportivo da sua cidade</p></div>
+    <h1 id="hTit"><span class="par"><span class="l"><span>Conexões</span></span> <span class="l"><span>para</span></span></span> <span class="par p2"><span class="l"><span>viver</span></span> <span class="l"><span>melhor.</span></span></span></h1>
+  </div>
+  <div class="palco">
+    <div class="foto"><img src="img/corrida.webp" srcset="img/corrida-800.webp 800w, img/corrida.webp 1200w" sizes="(max-width:960px) calc(100vw - 16px), 52vw" alt="Quatro amigos correndo juntos na beira do rio ao anoitecer" width="1200" height="896" fetchpriority="high"></div>
+    <div class="texto">
+      <p>Ache com quem treinar perto de você, reserve a quadra, entre em eventos e tenha uma IA que monta o treino e lê o seu prato.</p>
+      <div class="acoes"><a class="btn btn-v" href="#contato" data-form="lancamento">Quero participar do lançamento</a><a class="link" href="#funcoes">Ver funções</a></div>
+      <div class="ab-logo" id="abLogo" aria-hidden="true"><div class="fim-logo">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 874 358" class="lg-svg lg-fundo" focusable="false"><defs>
+<linearGradient id="nuyh1-grad" gradientUnits="userSpaceOnUse" x1="85" y1="85" x2="325" y2="325"><stop offset="0" stop-color="#a6e443"/><stop offset="0.27" stop-color="#79d63f"/><stop offset="0.5" stop-color="#3fd36c"/><stop offset="0.62" stop-color="#4fe09a"/><stop offset="0.85" stop-color="#47d9c6"/><stop offset="1" stop-color="#2dd3e9"/></linearGradient>
+<linearGradient id="nuyh1-dentro" gradientUnits="userSpaceOnUse" x1="150" y1="140" x2="200" y2="330"><stop offset="0" stop-color="#3fd0aa"/><stop offset="1" stop-color="#36cfc0"/></linearGradient>
+<linearGradient id="nuyh1-traco" x1="0" x2="1"><stop offset="0" stop-color="#e87b22" stop-opacity="0"/><stop offset="1" stop-color="#f28b3c"/></linearGradient>
+<mask id="nuyh1-bordas" maskUnits="userSpaceOnUse" x="0" y="0" width="874" height="358"><path d="M29.5 314.4L107.0 46.9Q112.5 27.6 132.5 27.1L181.6 25.6Q197.6 25.1 206.6 38.3L320.8 204.1Q323.7 208.3 325.2 203.5L377.5 44.4Q382.5 29.2 398.5 28.7L441.1 27.5Q461.1 27.0 454.4 45.8L358.7 314.6Q352.6 331.5 334.6 331.5L290.6 331.5Q274.6 331.5 265.9 318.1L152.6 144.7Q149.9 140.5 148.5 145.3L100.1 309.0Q95.6 324.3 79.7 326.0L42.4 329.8Q24.4 331.7 29.5 314.4Z" fill="none" stroke="#fff" stroke-width="15" stroke-linejoin="round"/><path d="M29.5 314.4L107.0 46.9Q112.5 27.6 132.5 27.1L181.6 25.6Q197.6 25.1 206.6 38.3L320.8 204.1Q323.7 208.3 325.2 203.5L377.5 44.4Q382.5 29.2 398.5 28.7L441.1 27.5Q461.1 27.0 454.4 45.8L358.7 314.6Q352.6 331.5 334.6 331.5L290.6 331.5Q274.6 331.5 265.9 318.1L152.6 144.7Q149.9 140.5 148.5 145.3L100.1 309.0Q95.6 324.3 79.7 326.0L42.4 329.8Q24.4 331.7 29.5 314.4Z" fill="none" stroke="#000" stroke-width="6.5" stroke-linejoin="round"/></mask>
+<filter id="nuyh1-halo" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="13"/></filter>
+<filter id="nuyh1-nevoa" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="28"/></filter>
+<filter id="nuyh1-suave" x="-5%" y="-100%" width="110%" height="300%"><feGaussianBlur stdDeviation=".7"/></filter>
+</defs><g class="nuy-fundo"><ellipse class="nuy-nevoa" cx="262" cy="178" rx="118" ry="112" fill="#0f3a3a" opacity=".75" filter="url(#nuyh1-nevoa)"/><path class="nuy-n-halo" d="M29.5 314.4L107.0 46.9Q112.5 27.6 132.5 27.1L181.6 25.6Q197.6 25.1 206.6 38.3L320.8 204.1Q323.7 208.3 325.2 203.5L377.5 44.4Q382.5 29.2 398.5 28.7L441.1 27.5Q461.1 27.0 454.4 45.8L358.7 314.6Q352.6 331.5 334.6 331.5L290.6 331.5Q274.6 331.5 265.9 318.1L152.6 144.7Q149.9 140.5 148.5 145.3L100.1 309.0Q95.6 324.3 79.7 326.0L42.4 329.8Q24.4 331.7 29.5 314.4Z" fill="none" stroke="url(#nuyh1-grad)" stroke-width="34" stroke-linejoin="round" filter="url(#nuyh1-halo)" opacity=".4"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 874 358" class="lg-svg lg-frente" focusable="false"><defs>
+<linearGradient id="nuyh2-grad" gradientUnits="userSpaceOnUse" x1="85" y1="85" x2="325" y2="325"><stop offset="0" stop-color="#a6e443"/><stop offset="0.27" stop-color="#79d63f"/><stop offset="0.5" stop-color="#3fd36c"/><stop offset="0.62" stop-color="#4fe09a"/><stop offset="0.85" stop-color="#47d9c6"/><stop offset="1" stop-color="#2dd3e9"/></linearGradient>
+<linearGradient id="nuyh2-dentro" gradientUnits="userSpaceOnUse" x1="150" y1="140" x2="200" y2="330"><stop offset="0" stop-color="#3fd0aa"/><stop offset="1" stop-color="#36cfc0"/></linearGradient>
+<linearGradient id="nuyh2-traco" x1="0" x2="1"><stop offset="0" stop-color="#e87b22" stop-opacity="0"/><stop offset="1" stop-color="#f28b3c"/></linearGradient>
+<mask id="nuyh2-bordas" maskUnits="userSpaceOnUse" x="0" y="0" width="874" height="358"><path d="M29.5 314.4L107.0 46.9Q112.5 27.6 132.5 27.1L181.6 25.6Q197.6 25.1 206.6 38.3L320.8 204.1Q323.7 208.3 325.2 203.5L377.5 44.4Q382.5 29.2 398.5 28.7L441.1 27.5Q461.1 27.0 454.4 45.8L358.7 314.6Q352.6 331.5 334.6 331.5L290.6 331.5Q274.6 331.5 265.9 318.1L152.6 144.7Q149.9 140.5 148.5 145.3L100.1 309.0Q95.6 324.3 79.7 326.0L42.4 329.8Q24.4 331.7 29.5 314.4Z" fill="none" stroke="#fff" stroke-width="15" stroke-linejoin="round"/><path d="M29.5 314.4L107.0 46.9Q112.5 27.6 132.5 27.1L181.6 25.6Q197.6 25.1 206.6 38.3L320.8 204.1Q323.7 208.3 325.2 203.5L377.5 44.4Q382.5 29.2 398.5 28.7L441.1 27.5Q461.1 27.0 454.4 45.8L358.7 314.6Q352.6 331.5 334.6 331.5L290.6 331.5Q274.6 331.5 265.9 318.1L152.6 144.7Q149.9 140.5 148.5 145.3L100.1 309.0Q95.6 324.3 79.7 326.0L42.4 329.8Q24.4 331.7 29.5 314.4Z" fill="none" stroke="#000" stroke-width="6.5" stroke-linejoin="round"/></mask>
+<filter id="nuyh2-halo" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="13"/></filter>
+<filter id="nuyh2-nevoa" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="28"/></filter>
+<filter id="nuyh2-suave" x="-5%" y="-100%" width="110%" height="300%"><feGaussianBlur stdDeviation=".7"/></filter>
+</defs><g class="nuy-n"><path class="nuy-n-tubo" d="M29.5 314.4L107.0 46.9Q112.5 27.6 132.5 27.1L181.6 25.6Q197.6 25.1 206.6 38.3L320.8 204.1Q323.7 208.3 325.2 203.5L377.5 44.4Q382.5 29.2 398.5 28.7L441.1 27.5Q461.1 27.0 454.4 45.8L358.7 314.6Q352.6 331.5 334.6 331.5L290.6 331.5Q274.6 331.5 265.9 318.1L152.6 144.7Q149.9 140.5 148.5 145.3L100.1 309.0Q95.6 324.3 79.7 326.0L42.4 329.8Q24.4 331.7 29.5 314.4Z" fill="none" stroke="url(#nuyh2-grad)" stroke-width="15" stroke-linejoin="round" opacity=".5"/><path class="nuy-n-borda" d="M29.5 314.4L107.0 46.9Q112.5 27.6 132.5 27.1L181.6 25.6Q197.6 25.1 206.6 38.3L320.8 204.1Q323.7 208.3 325.2 203.5L377.5 44.4Q382.5 29.2 398.5 28.7L441.1 27.5Q461.1 27.0 454.4 45.8L358.7 314.6Q352.6 331.5 334.6 331.5L290.6 331.5Q274.6 331.5 265.9 318.1L152.6 144.7Q149.9 140.5 148.5 145.3L100.1 309.0Q95.6 324.3 79.7 326.0L42.4 329.8Q24.4 331.7 29.5 314.4Z" fill="none" stroke="url(#nuyh2-grad)" stroke-width="15" stroke-linejoin="round" mask="url(#nuyh2-bordas)"/><path class="nuy-n-dentro" d="M265.9 318.1L152.6 144.7Q149.9 140.5 148.5 145.3L100.1 309.0" fill="none" stroke="url(#nuyh2-dentro)" stroke-width="15" stroke-linejoin="round" stroke-linecap="round" opacity=".55" mask="url(#nuyh2-bordas)"/></g>
+<path class="nuy-n-luz" d="M29.5 314.4L107.0 46.9Q112.5 27.6 132.5 27.1L181.6 25.6Q197.6 25.1 206.6 38.3L320.8 204.1Q323.7 208.3 325.2 203.5L377.5 44.4Q382.5 29.2 398.5 28.7L441.1 27.5Q461.1 27.0 454.4 45.8L358.7 314.6Q352.6 331.5 334.6 331.5L290.6 331.5Q274.6 331.5 265.9 318.1L152.6 144.7Q149.9 140.5 148.5 145.3L100.1 309.0Q95.6 324.3 79.7 326.0L42.4 329.8Q24.4 331.7 29.5 314.4Z" pathLength="1" fill="none" stroke="#eafff4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray=".07 .93" stroke-dashoffset="1" opacity="0" filter="url(#nuyh2-suave)"/><g class="nuy-rede"><g class="nuy-tracos" filter="url(#nuyh2-suave)"><path d="M245 72.5L362 71.2L362 73.8Z" fill="url(#nuyh2-traco)"/><path d="M139 91L229 89.0L229 93.0Z" fill="url(#nuyh2-traco)"/><path d="M169 107L245 105.7L245 108.3Z" fill="url(#nuyh2-traco)"/><path d="M145 199L171 197.2L171 200.8Z" fill="url(#nuyh2-traco)"/><path d="M110 217L184 214.7L184 219.3Z" fill="url(#nuyh2-traco)"/><path d="M125 241L202 239.1L202 242.9Z" fill="url(#nuyh2-traco)"/><path d="M140 251L210 249.8L210 252.2Z" fill="url(#nuyh2-traco)"/><path d="M165 276L232 274.5L232 277.5Z" fill="url(#nuyh2-traco)"/></g><g class="nuy-linhas" stroke="#f28b3c" stroke-width="1.4" stroke-opacity=".85" stroke-linecap="round" fill="none"><path d="M360.4 72.5L275.6 96.4"/><path d="M360.4 72.5L392.5 123.8"/><path d="M360.4 72.5L301.7 130.6"/><path d="M360.4 72.5L249.9 131.8"/><path d="M360.4 72.5L331.7 190.5"/><path d="M275.6 96.4L301.7 130.6"/><path d="M275.6 96.4L249.9 131.8"/><path d="M275.6 96.4L196.6 137.6"/><path d="M392.5 123.8L301.7 130.6"/><path d="M392.5 123.8L288.1 181.0"/><path d="M392.5 123.8L331.7 190.5"/><path d="M301.7 130.6L249.9 131.8"/><path d="M301.7 130.6L237.4 188.2"/><path d="M301.7 130.6L331.7 190.5"/><path d="M249.9 131.8L196.6 137.6"/><path d="M249.9 131.8L237.4 188.2"/><path d="M196.6 137.6L237.4 188.2"/><path d="M196.6 137.6L288.1 181.0"/><path d="M196.6 137.6L316.0 236.9"/><path d="M196.6 137.6L259.4 231.2"/><path d="M196.6 137.6L222.1 254.1"/><path d="M237.4 188.2L288.1 181.0"/><path d="M237.4 188.2L316.0 236.9"/><path d="M237.4 188.2L259.4 231.2"/><path d="M237.4 188.2L130.5 277.6"/><path d="M237.4 188.2L286.9 284.5"/><path d="M288.1 181.0L331.7 190.5"/><path d="M288.1 181.0L259.4 231.2"/><path d="M288.1 181.0L286.9 284.5"/><path d="M331.7 190.5L316.0 236.9"/><path d="M316.0 236.9L259.4 231.2"/><path d="M316.0 236.9L222.1 254.1"/><path d="M316.0 236.9L286.9 284.5"/><path d="M259.4 231.2L222.1 254.1"/><path d="M259.4 231.2L286.9 284.5"/><path d="M222.1 254.1L130.5 277.6"/><path d="M222.1 254.1L286.9 284.5"/></g><g class="nuy-nos" fill="#e87b22"><circle cx="360.4" cy="72.5" r="8.7"/><circle cx="275.6" cy="96.4" r="6.3"/><circle cx="392.5" cy="123.8" r="8.9"/><circle cx="301.7" cy="130.6" r="7.3"/><circle cx="249.9" cy="131.8" r="4.7"/><circle cx="196.6" cy="137.6" r="8.8"/><circle cx="237.4" cy="188.2" r="9.5"/><circle cx="288.1" cy="181.0" r="5.4"/><circle cx="331.7" cy="190.5" r="3.3"/><circle cx="316.0" cy="236.9" r="9.5"/><circle cx="259.4" cy="231.2" r="6.8"/><circle cx="222.1" cy="254.1" r="7.2"/><circle cx="130.5" cy="277.6" r="5.5"/><circle cx="286.9" cy="284.5" r="6.9"/></g></g>
+<path class="nuy-n-sobre" d="M206.6 38.3L320.8 204.1Q323.7 208.3 325.2 203.5L377.5 44.4" fill="none" stroke="url(#nuyh2-grad)" stroke-width="15" stroke-linejoin="round" stroke-linecap="round" opacity=".62"/>
+<g class="nuy-uy" fill="#fff"><path d="M440.0 240.2L465.2 134.8L512.2 134.0L513.0 134.5L512.8 137.0L487.8 242.8L486.8 256.0L488.0 262.8L491.0 269.5L497.0 276.0L501.2 279.0L509.0 282.0L518.8 283.8L531.8 283.8L542.8 282.0L551.0 278.8L557.5 274.8L564.8 268.5L570.8 259.8L575.0 250.5L602.8 134.8L650.5 134.5L626.8 237.0L618.5 265.0L613.8 275.8L601.5 293.5L590.5 303.8L580.2 310.8L567.2 316.8L553.0 320.8L540.0 322.8L520.8 323.8L503.8 322.8L491.8 320.8L477.5 316.5L467.2 311.8L460.8 307.8L451.0 298.8L445.0 290.8L441.0 281.8L440.0 278.8Z"/><path d="M664.8 134.5L714.8 134.2L737.8 187.5L746.8 207.2L747.8 207.8L811.2 134.2L863.2 134.2L763.0 251.8L746.2 320.0L698.5 320.2L698.0 319.5L714.5 250.5Z"/></g></svg>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- MODALIDADES -->
+<section class="modal" id="modalidades" aria-labelledby="mTit">
+  <div class="wrap">
+    <div class="m-cab">
+      <div><p class="rot v sobe">Seis modalidades num só app</p><h2 class="sobe" id="mTit">Escolha o seu esporte. A gente acha a sua turma.</h2></div>
+      <p class="m-sub sobe">Do pedal de sábado à pelada de quarta: escolha o esporte e veja quem já está chamando.</p>
+    </div>
+    <ul class="m-lista" id="mLista" aria-label="Modalidades">
+      <li class="sobe"><a class="m-item" href="#contato" data-form="lancamento" data-k="corrida"><span class="m-txt"><span class="m-nome">Corrida</span><span class="m-desc">Grupos para treinar no seu ritmo<svg class="m-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span><span class="sr">. Participar do lançamento</span><img loading="lazy" decoding="async" src="img/corrida-800.webp" alt="" width="800" height="597"></a></li>
+      <li class="sobe"><a class="m-item" href="#contato" data-form="lancamento" data-k="volei"><span class="m-txt"><span class="m-nome">Vôlei</span><span class="m-desc">Feche o time e reserve a quadra<svg class="m-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span><span class="sr">. Participar do lançamento</span><img loading="lazy" decoding="async" src="img/volei-800.webp" alt="" width="800" height="597"></a></li>
+      <li class="sobe"><a class="m-item" href="#contato" data-form="lancamento" data-k="futebol"><span class="m-txt"><span class="m-nome">Futebol</span><span class="m-desc">Complete a pelada da semana<svg class="m-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span><span class="sr">. Participar do lançamento</span><img loading="lazy" decoding="async" src="img/futebol-800.webp" alt="" width="800" height="597"></a></li>
+      <li class="sobe"><a class="m-item" href="#contato" data-form="lancamento" data-k="pedal"><span class="m-txt"><span class="m-nome">Ciclismo</span><span class="m-desc">Pedais e rotas com quem sai cedo<svg class="m-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span><span class="sr">. Participar do lançamento</span><img loading="lazy" decoding="async" src="img/pedal-800.webp" alt="" width="800" height="597"></a></li>
+      <li class="sobe"><a class="m-item" href="#contato" data-form="lancamento" data-k="natacao"><span class="m-txt"><span class="m-nome">Natação</span><span class="m-desc">Parceiros e horários de piscina<svg class="m-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span><span class="sr">. Participar do lançamento</span><img loading="lazy" decoding="async" src="img/natacao-800.webp" alt="" width="800" height="597"></a></li>
+      <li class="sobe"><a class="m-item" href="#contato" data-form="lancamento" data-k="academia"><span class="m-txt"><span class="m-nome">Academia</span><span class="m-desc">Treino com IA e com companhia<svg class="m-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span><span class="sr">. Participar do lançamento</span><img loading="lazy" decoding="async" src="img/academia-800.webp" alt="" width="800" height="597"></a></li>
+    </ul>
+  </div>
+</section>
+
+<!-- O APP -->
+<section class="sobre" id="sobre" aria-labelledby="sTit">
+  <div class="wrap">
+    <p class="rot v sobe">O app da sua galera</p>
+    <h2 class="manif" id="sTit">A NUY Health junta num só lugar o que hoje fica espalhado em grupos de mensagem, planilhas e aplicativos diferentes: quem treina perto, onde tem quadra livre, os eventos da semana <em>e a sua evolução.</em></h2>
+    <ul class="s-pontos">
+      <li class="sobe"><b>Do seu nível</b><span>Você informa como treina e o app sugere gente parecida com você.</span></li>
+      <li class="sobe"><b>Perto de você</b><span>Parceiros, quadras e eventos do seu bairro primeiro.</span></li>
+      <li class="sobe"><b>Você no controle</b><span>Escolha quem vê a sua localização: amigos, todos ou ninguém.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- FUNÇÕES: lista + moldura fixa -->
+<section class="funcoes" id="funcoes" aria-labelledby="fTit">
+  <div class="wrap">
+    <div class="f-cab"><div><p class="rot v sobe">Funções</p><h2 class="sobe" id="fTit">Tudo o que o seu treino precisa.</h2></div><p class="sobe">Do convite para o jogo à foto do prato depois do treino: seis funções, uma conta.</p></div>
+    <div class="f-palco"><ol class="f-lista" id="fLista" role="list"></ol><div class="f-moldura" id="fMoldura" aria-hidden="true"></div></div>
+    <p class="aviso-fun">Funções em validação para o lançamento. Algumas chegam nas próximas etapas.</p>
+  </div>
+</section>
+
+<!-- PLANOS (a antiga faixa de chamada virou o topo desta seção) -->
+<section class="planos" id="planos" aria-labelledby="pTit">
+  <div class="wrap">
+    <div class="p-topo">
+      <div><p class="rot sobe">Planos</p><h2 class="sobe" id="pTit">Comece grátis. Cresça no seu ritmo.</h2></div>
+      <div class="p-lado sobe"><p>Um plano para cada momento do seu treino. Os valores saem no lançamento, e quem entra na lista fica sabendo primeiro.</p><a class="btn btn-v" href="#contato" data-form="lancamento">Quero saber os valores primeiro</a></div>
+    </div>
+    <div class="p-chave" id="pChave" role="group" aria-label="Escolha um plano para ver o que ele inclui"></div>
+    <div class="sobe"><table class="p-tab" id="pTab" data-sel="2"><caption class="sr">O que cada plano inclui</caption></table></div>
+    <p class="nota">Planos, valores e benefícios em validação. Os detalhes serão divulgados no lançamento.</p>
+  </div>
+</section>
+
+<!-- PARCEIROS -->
+<section class="parc" id="parceiros" aria-labelledby="paTit">
+  <div class="wrap">
+    <div class="topo-p">
+      <div><p class="rot v sobe">Para academias, arenas e profissionais</p><h2 class="sobe" id="paTit">Seu espaço no mapa de quem treina.</h2></div>
+      <p class="sobe">Estamos formando a rede de parceiros de Itabaiana/SE para o lançamento. Quem entra agora ajuda a desenhar a parceria e aparece desde o primeiro dia.</p>
+    </div>
+    <div class="pgrid">
+      <article class="sobe"><h3>Academias e estúdios</h3><ul><li>Apareça para quem treina perto</li><li>Divulgue aulas, turmas e eventos</li><li>Traga novos alunos para experimentar</li></ul></article>
+      <article class="sobe"><h3>Arenas e quadras</h3><ul><li>Mostre os horários livres da semana</li><li>Receba grupos já formados pelo app</li><li>Ocupe os horários vagos</li></ul></article>
+      <article class="sobe"><h3>Profissionais<small>Personal, nutricionista e fisioterapeuta</small></h3><ul><li>Encontre clientes na sua região</li><li>Divulgue seus horários e serviços</li><li>Atenda presencialmente ou por vídeo</li></ul></article>
+    </div>
+    <div class="acoes-p sobe"><a class="btn btn-v" href="#contato" data-form="parceiro">Quero ser parceiro</a><span>ou fale com o comercial: <a class="tx" href="tel:+5579991146836">(79) 99114-6836</a><a class="tx" href="mailto:comercial@nuyhealth.com.br">comercial@nuyhealth.com.br</a></span></div>
+  </div>
+</section>
+
+<!-- DÚVIDAS -->
+<section class="faq" id="duvidas" aria-labelledby="qTit">
+  <div class="wrap">
+    <div class="cols">
+      <div class="cab"><p class="rot v sobe">Perguntas frequentes</p><h2 class="sobe" id="qTit">Dúvidas</h2><p class="sobe">Não achou o que procurava?</p><a class="link sobe" href="#contato">Fale com a gente</a></div>
+      <div id="faq"></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTATO: fechamento -->
+<section class="fim" id="contato" aria-labelledby="bTit">
+  <div class="wrap">
+    <p class="rot v sobe">Contato</p>
+    <div class="fim-topo">
+      <div class="fim-titulo"><h2 class="sobe" id="bTit"><span>Bora</span> <span>treinar</span> <span>junto?</span></h2></div>
+      <div class="fim-logo-cena" aria-hidden="true"><div class="fim-logo">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 874 358" class="lg-svg lg-fundo" focusable="false"><defs>
+<linearGradient id="nuy-grad" gradientUnits="userSpaceOnUse" x1="85" y1="85" x2="325" y2="325"><stop offset="0" stop-color="#a6e443"/><stop offset="0.27" stop-color="#79d63f"/><stop offset="0.5" stop-color="#3fd36c"/><stop offset="0.62" stop-color="#4fe09a"/><stop offset="0.85" stop-color="#47d9c6"/><stop offset="1" stop-color="#2dd3e9"/></linearGradient>
+<linearGradient id="nuy-dentro" gradientUnits="userSpaceOnUse" x1="150" y1="140" x2="200" y2="330"><stop offset="0" stop-color="#3fd0aa"/><stop offset="1" stop-color="#36cfc0"/></linearGradient>
+<linearGradient id="nuy-traco" x1="0" x2="1"><stop offset="0" stop-color="#e87b22" stop-opacity="0"/><stop offset="1" stop-color="#f28b3c"/></linearGradient>
+<mask id="nuy-bordas" maskUnits="userSpaceOnUse" x="0" y="0" width="874" height="358"><path d="M29.5 314.4L107.0 46.9Q112.5 27.6 132.5 27.1L181.6 25.6Q197.6 25.1 206.6 38.3L320.8 204.1Q323.7 208.3 325.2 203.5L377.5 44.4Q382.5 29.2 398.5 28.7L441.1 27.5Q461.1 27.0 454.4 45.8L358.7 314.6Q352.6 331.5 334.6 331.5L290.6 331.5Q274.6 331.5 265.9 318.1L152.6 144.7Q149.9 140.5 148.5 145.3L100.1 309.0Q95.6 324.3 79.7 326.0L42.4 329.8Q24.4 331.7 29.5 314.4Z" fill="none" stroke="#fff" stroke-width="15" stroke-linejoin="round"/><path d="M29.5 314.4L107.0 46.9Q112.5 27.6 132.5 27.1L181.6 25.6Q197.6 25.1 206.6 38.3L320.8 204.1Q323.7 208.3 325.2 203.5L377.5 44.4Q382.5 29.2 398.5 28.7L441.1 27.5Q461.1 27.0 454.4 45.8L358.7 314.6Q352.6 331.5 334.6 331.5L290.6 331.5Q274.6 331.5 265.9 318.1L152.6 144.7Q149.9 140.5 148.5 145.3L100.1 309.0Q95.6 324.3 79.7 326.0L42.4 329.8Q24.4 331.7 29.5 314.4Z" fill="none" stroke="#000" stroke-width="6.5" stroke-linejoin="round"/></mask>
+<filter id="nuy-halo" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="13"/></filter>
+<filter id="nuy-nevoa" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="28"/></filter>
+<filter id="nuy-suave" x="-5%" y="-100%" width="110%" height="300%"><feGaussianBlur stdDeviation=".7"/></filter>
+</defs><g class="nuy-fundo"><ellipse class="nuy-nevoa" cx="262" cy="178" rx="118" ry="112" fill="#0f3a3a" opacity=".75" filter="url(#nuy-nevoa)"/><path class="nuy-n-halo" d="M29.5 314.4L107.0 46.9Q112.5 27.6 132.5 27.1L181.6 25.6Q197.6 25.1 206.6 38.3L320.8 204.1Q323.7 208.3 325.2 203.5L377.5 44.4Q382.5 29.2 398.5 28.7L441.1 27.5Q461.1 27.0 454.4 45.8L358.7 314.6Q352.6 331.5 334.6 331.5L290.6 331.5Q274.6 331.5 265.9 318.1L152.6 144.7Q149.9 140.5 148.5 145.3L100.1 309.0Q95.6 324.3 79.7 326.0L42.4 329.8Q24.4 331.7 29.5 314.4Z" fill="none" stroke="url(#nuy-grad)" stroke-width="34" stroke-linejoin="round" filter="url(#nuy-halo)" opacity=".4"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 874 358" class="lg-svg lg-frente" focusable="false"><defs>
+<linearGradient id="nuyb-grad" gradientUnits="userSpaceOnUse" x1="85" y1="85" x2="325" y2="325"><stop offset="0" stop-color="#a6e443"/><stop offset="0.27" stop-color="#79d63f"/><stop offset="0.5" stop-color="#3fd36c"/><stop offset="0.62" stop-color="#4fe09a"/><stop offset="0.85" stop-color="#47d9c6"/><stop offset="1" stop-color="#2dd3e9"/></linearGradient>
+<linearGradient id="nuyb-dentro" gradientUnits="userSpaceOnUse" x1="150" y1="140" x2="200" y2="330"><stop offset="0" stop-color="#3fd0aa"/><stop offset="1" stop-color="#36cfc0"/></linearGradient>
+<linearGradient id="nuyb-traco" x1="0" x2="1"><stop offset="0" stop-color="#e87b22" stop-opacity="0"/><stop offset="1" stop-color="#f28b3c"/></linearGradient>
+<mask id="nuyb-bordas" maskUnits="userSpaceOnUse" x="0" y="0" width="874" height="358"><path d="M29.5 314.4L107.0 46.9Q112.5 27.6 132.5 27.1L181.6 25.6Q197.6 25.1 206.6 38.3L320.8 204.1Q323.7 208.3 325.2 203.5L377.5 44.4Q382.5 29.2 398.5 28.7L441.1 27.5Q461.1 27.0 454.4 45.8L358.7 314.6Q352.6 331.5 334.6 331.5L290.6 331.5Q274.6 331.5 265.9 318.1L152.6 144.7Q149.9 140.5 148.5 145.3L100.1 309.0Q95.6 324.3 79.7 326.0L42.4 329.8Q24.4 331.7 29.5 314.4Z" fill="none" stroke="#fff" stroke-width="15" stroke-linejoin="round"/><path d="M29.5 314.4L107.0 46.9Q112.5 27.6 132.5 27.1L181.6 25.6Q197.6 25.1 206.6 38.3L320.8 204.1Q323.7 208.3 325.2 203.5L377.5 44.4Q382.5 29.2 398.5 28.7L441.1 27.5Q461.1 27.0 454.4 45.8L358.7 314.6Q352.6 331.5 334.6 331.5L290.6 331.5Q274.6 331.5 265.9 318.1L152.6 144.7Q149.9 140.5 148.5 145.3L100.1 309.0Q95.6 324.3 79.7 326.0L42.4 329.8Q24.4 331.7 29.5 314.4Z" fill="none" stroke="#000" stroke-width="6.5" stroke-linejoin="round"/></mask>
+<filter id="nuyb-halo" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="13"/></filter>
+<filter id="nuyb-nevoa" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="28"/></filter>
+<filter id="nuyb-suave" x="-5%" y="-100%" width="110%" height="300%"><feGaussianBlur stdDeviation=".7"/></filter>
+</defs><g class="nuy-n"><path class="nuy-n-tubo" d="M29.5 314.4L107.0 46.9Q112.5 27.6 132.5 27.1L181.6 25.6Q197.6 25.1 206.6 38.3L320.8 204.1Q323.7 208.3 325.2 203.5L377.5 44.4Q382.5 29.2 398.5 28.7L441.1 27.5Q461.1 27.0 454.4 45.8L358.7 314.6Q352.6 331.5 334.6 331.5L290.6 331.5Q274.6 331.5 265.9 318.1L152.6 144.7Q149.9 140.5 148.5 145.3L100.1 309.0Q95.6 324.3 79.7 326.0L42.4 329.8Q24.4 331.7 29.5 314.4Z" fill="none" stroke="url(#nuyb-grad)" stroke-width="15" stroke-linejoin="round" opacity=".5"/><path class="nuy-n-borda" d="M29.5 314.4L107.0 46.9Q112.5 27.6 132.5 27.1L181.6 25.6Q197.6 25.1 206.6 38.3L320.8 204.1Q323.7 208.3 325.2 203.5L377.5 44.4Q382.5 29.2 398.5 28.7L441.1 27.5Q461.1 27.0 454.4 45.8L358.7 314.6Q352.6 331.5 334.6 331.5L290.6 331.5Q274.6 331.5 265.9 318.1L152.6 144.7Q149.9 140.5 148.5 145.3L100.1 309.0Q95.6 324.3 79.7 326.0L42.4 329.8Q24.4 331.7 29.5 314.4Z" fill="none" stroke="url(#nuyb-grad)" stroke-width="15" stroke-linejoin="round" mask="url(#nuyb-bordas)"/><path class="nuy-n-dentro" d="M265.9 318.1L152.6 144.7Q149.9 140.5 148.5 145.3L100.1 309.0" fill="none" stroke="url(#nuyb-dentro)" stroke-width="15" stroke-linejoin="round" stroke-linecap="round" opacity=".55" mask="url(#nuyb-bordas)"/></g>
+<g class="nuy-rede"><g class="nuy-tracos" filter="url(#nuyb-suave)"><path d="M245 72.5L362 71.2L362 73.8Z" fill="url(#nuyb-traco)"/><path d="M139 91L229 89.0L229 93.0Z" fill="url(#nuyb-traco)"/><path d="M169 107L245 105.7L245 108.3Z" fill="url(#nuyb-traco)"/><path d="M145 199L171 197.2L171 200.8Z" fill="url(#nuyb-traco)"/><path d="M110 217L184 214.7L184 219.3Z" fill="url(#nuyb-traco)"/><path d="M125 241L202 239.1L202 242.9Z" fill="url(#nuyb-traco)"/><path d="M140 251L210 249.8L210 252.2Z" fill="url(#nuyb-traco)"/><path d="M165 276L232 274.5L232 277.5Z" fill="url(#nuyb-traco)"/></g><g class="nuy-linhas" stroke="#f28b3c" stroke-width="1.4" stroke-opacity=".85" stroke-linecap="round" fill="none"><path d="M360.4 72.5L275.6 96.4"/><path d="M360.4 72.5L392.5 123.8"/><path d="M360.4 72.5L301.7 130.6"/><path d="M360.4 72.5L249.9 131.8"/><path d="M360.4 72.5L331.7 190.5"/><path d="M275.6 96.4L301.7 130.6"/><path d="M275.6 96.4L249.9 131.8"/><path d="M275.6 96.4L196.6 137.6"/><path d="M392.5 123.8L301.7 130.6"/><path d="M392.5 123.8L288.1 181.0"/><path d="M392.5 123.8L331.7 190.5"/><path d="M301.7 130.6L249.9 131.8"/><path d="M301.7 130.6L237.4 188.2"/><path d="M301.7 130.6L331.7 190.5"/><path d="M249.9 131.8L196.6 137.6"/><path d="M249.9 131.8L237.4 188.2"/><path d="M196.6 137.6L237.4 188.2"/><path d="M196.6 137.6L288.1 181.0"/><path d="M196.6 137.6L316.0 236.9"/><path d="M196.6 137.6L259.4 231.2"/><path d="M196.6 137.6L222.1 254.1"/><path d="M237.4 188.2L288.1 181.0"/><path d="M237.4 188.2L316.0 236.9"/><path d="M237.4 188.2L259.4 231.2"/><path d="M237.4 188.2L130.5 277.6"/><path d="M237.4 188.2L286.9 284.5"/><path d="M288.1 181.0L331.7 190.5"/><path d="M288.1 181.0L259.4 231.2"/><path d="M288.1 181.0L286.9 284.5"/><path d="M331.7 190.5L316.0 236.9"/><path d="M316.0 236.9L259.4 231.2"/><path d="M316.0 236.9L222.1 254.1"/><path d="M316.0 236.9L286.9 284.5"/><path d="M259.4 231.2L222.1 254.1"/><path d="M259.4 231.2L286.9 284.5"/><path d="M222.1 254.1L130.5 277.6"/><path d="M222.1 254.1L286.9 284.5"/></g><g class="nuy-nos" fill="#e87b22"><circle cx="360.4" cy="72.5" r="8.7"/><circle cx="275.6" cy="96.4" r="6.3"/><circle cx="392.5" cy="123.8" r="8.9"/><circle cx="301.7" cy="130.6" r="7.3"/><circle cx="249.9" cy="131.8" r="4.7"/><circle cx="196.6" cy="137.6" r="8.8"/><circle cx="237.4" cy="188.2" r="9.5"/><circle cx="288.1" cy="181.0" r="5.4"/><circle cx="331.7" cy="190.5" r="3.3"/><circle cx="316.0" cy="236.9" r="9.5"/><circle cx="259.4" cy="231.2" r="6.8"/><circle cx="222.1" cy="254.1" r="7.2"/><circle cx="130.5" cy="277.6" r="5.5"/><circle cx="286.9" cy="284.5" r="6.9"/></g></g>
+<path class="nuy-n-sobre" d="M206.6 38.3L320.8 204.1Q323.7 208.3 325.2 203.5L377.5 44.4" fill="none" stroke="url(#nuyb-grad)" stroke-width="15" stroke-linejoin="round" stroke-linecap="round" opacity=".62"/>
+<g class="nuy-uy" fill="#fff"><path d="M440.0 240.2L465.2 134.8L512.2 134.0L513.0 134.5L512.8 137.0L487.8 242.8L486.8 256.0L488.0 262.8L491.0 269.5L497.0 276.0L501.2 279.0L509.0 282.0L518.8 283.8L531.8 283.8L542.8 282.0L551.0 278.8L557.5 274.8L564.8 268.5L570.8 259.8L575.0 250.5L602.8 134.8L650.5 134.5L626.8 237.0L618.5 265.0L613.8 275.8L601.5 293.5L590.5 303.8L580.2 310.8L567.2 316.8L553.0 320.8L540.0 322.8L520.8 323.8L503.8 322.8L491.8 320.8L477.5 316.5L467.2 311.8L460.8 307.8L451.0 298.8L445.0 290.8L441.0 281.8L440.0 278.8Z"/><path d="M664.8 134.5L714.8 134.2L737.8 187.5L746.8 207.2L747.8 207.8L811.2 134.2L863.2 134.2L763.0 251.8L746.2 320.0L698.5 320.2L698.0 319.5L714.5 250.5Z"/></g></svg>
+      </div></div>
+    </div>
+    <div class="fim-acao sobe"><a class="btn btn-v" href="mailto:comercial@nuyhealth.com.br?subject=Quero%20participar%20do%20lan%C3%A7amento" data-form="lancamento">Quero participar do lançamento</a><p>Deixe seu contato e avisamos você primeiro quando o app chegar.</p></div>
+    <div class="fim-canais">
+      <div class="sobe"><p class="rot">Telefone e WhatsApp</p><a class="canal" href="tel:+5579991146836">(79) 99114-6836</a></div>
+      <div class="sobe"><p class="rot">E-mail comercial</p><a class="canal canal-email" href="mailto:comercial@nuyhealth.com.br">comercial@<wbr>nuyhealth.com.br</a></div>
+      <div class="sobe"><p class="rot">App Store e Google Play</p><span class="canal-mudo">No lançamento</span></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="rod">
+  <div class="wrap">
+    <a class="topo" href="#topo" aria-label="Voltar ao topo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
+    <nav aria-label="Legal"><a href="politica-de-privacidade.html">Privacidade</a><a href="termos-de-uso.html">Termos de uso</a></nav>
+    <div class="base"><img loading="lazy" decoding="async" src="img/logo-240.webp" alt="NUY Health" width="240" height="100"><span>© 2026 NUY Health · Itabaiana/SE · Fotos ilustrativas geradas por IA.</span></div>
+  </div>
+</footer>
+
+<script src="js/gsap.min.js"></script>
+<script src="js/ScrollTrigger.min.js"></script>
+<script src="js/lenis.min.js"></script>
+<script src="js/nuy-contato.js?v=7"></script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+
+/* funções: dados (título, descrição, plano, complemento do plano, foto, alt) */
+const FUN=[
+  ['Comunidade','Feed, stories e chat com quem treina com você. Ache parceiros do seu nível no mapa e chame com um toque.','Grátis','no plano Gratuito','celular','Pessoa segurando o celular depois do jogo, com os amigos comemorando atrás'],
+  ['Quadras e arenas','Horários livres em tempo real. Reserve na hora e divida o valor com quem confirmou no jogo.','Grátis','prioridade no Gold','comemoracao','Amigos batendo as mãos depois do jogo numa quadra iluminada à noite'],
+  ['Eventos e corridas','Inscreva-se em corridas, pedais e torneios, ou crie o seu e acompanhe quem vai.','Grátis','criar eventos no Silver','pedal','Grupo de ciclistas na estrada ao amanhecer'],
+  ['Especialistas','Nutricionista, fisioterapeuta e personal perto de você, com atendimento presencial ou por vídeo.','','','consulta','Mulher em consulta por vídeo com fisioterapeuta'],
+  ['Personal IA','Um treino novo a cada dia, ajustado ao que você fez ontem e ao tempo que tem hoje.','Silver','completo no Gold','academia','Homem treinando com kettlebell numa academia escura'],
+  ['Nutricionista IA','Tire uma foto do prato e veja na hora as calorias e os macros estimados.','Gold','e Premium','prato','Celular fotografando um prato saudável'],
+];
+const n2=i=>String(i+1).padStart(2,'0');
+const fImg=(img,alt,extra='')=>`<img loading="lazy" decoding="async" data-f="${img}" src="img/${img}-800.webp" srcset="img/${img}-800.webp 800w, img/${img}.webp 1200w" sizes="(max-width:960px) 100vw, 46vw" alt="${alt}" width="1200" height="896"${extra}>`;
+$('#fLista').innerHTML=FUN.map(([t,d,p,ps,img,alt],i)=>`<li class="f-item sobe"><div class="f-img rev">${fImg(img,alt)}</div><div class="f-txt"><span class="f-num" aria-hidden="true">${n2(i)}</span><h3>${t}</h3><p>${d}</p>${p?`<p class="f-plano"><b>${p}</b> ${/^e /.test(ps)?'':'· '}${ps}</p>`:''}</div></li>`).join('');
+$('#fMoldura').innerHTML=FUN.map(([,,,,img])=>fImg(img,'')).join('')+`<span class="f-cont">01 / ${n2(FUN.length-1)}</span>`;
+
+/* dúvidas */
+const FAQ=[
+  ['Quando a NUY Health será lançada?','Estamos no pré-lançamento, começando por Itabaiana/SE. Toque em “Quero participar do lançamento”, deixe seu contato e avisamos você primeiro.'],
+  ['Vai ter plano gratuito?','Sim, a proposta é ter um plano gratuito para começar. Os valores e os benefícios de cada plano serão divulgados no lançamento.'],
+  ['Quais esportes vou encontrar?','Corrida, vôlei, futebol, ciclismo, natação e academia. Outras modalidades podem entrar nas próximas etapas.'],
+  ['Quem vê a minha localização?','Só quem você escolher: amigos, todos ou ninguém. Dá para mudar a qualquer momento.'],
+  ['A Nutricionista IA substitui um profissional?','Não. Ela ajuda no dia a dia com estimativas a partir da foto do prato, mas não substitui a orientação de um nutricionista.'],
+  ['Tenho academia, arena ou atendo como profissional. Como viro parceiro?','Toque em “Quero ser parceiro” e conte sobre o seu espaço ou serviço. Se preferir, fale com o comercial pelo <a href="tel:+5579991146836">(79) 99114-6836</a> ou <a href="mailto:comercial@nuyhealth.com.br">comercial@nuyhealth.com.br</a>.'],
+  ['O app vai funcionar no Android e no iPhone?','Sim, nos dois. Os links das lojas entram aqui no lançamento.'],
+  ['Preciso ter um nível mínimo?','Não. Você informa o seu nível e o app sugere parceiros e eventos parecidos com você.']];
+$('#faq').innerHTML=FAQ.map(([q,a],i)=>`<div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="qa${i}">${q}<i aria-hidden="true"></i></button></h3><div class="resp" id="qa${i}"><div><p>${a}</p></div></div></div>`).join('');
+$('#faq').addEventListener('click',e=>{const b=e.target.closest('.qa button');if(!b)return;const on=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',on);b.closest('.qa').classList.toggle('on',on)});
+
+/* planos (sem preços até a validação) */
+// cada linha: [função, valor em Gratuito, Silver, Gold, Premium]; 1 = incluso, 0 = não, texto = detalhe
+const PL=['Gratuito','Silver','Gold','Premium'],PL_DEST=2;
+const PF=[
+  ['Comunidade, feed e chat',1,1,1,1],
+  ['Eventos e reserva de quadras',1,1,1,1],
+  ['Parceiros de treino sugeridos','Limite diário','Sem limite','Sem limite','Sem limite'],
+  ['Criar seus eventos',0,1,1,1],
+  ['Personal IA',0,1,'Completo','Completo'],
+  ['Prioridade na reserva de quadras',0,0,1,1],
+  ['Nutricionista IA',0,0,1,1],
+  ['Avatar 3D e evolução',0,0,1,1],
+  ['Atendimento prioritário',0,0,0,1],
+  ['Benefícios com parceiros',0,0,0,1]];
+const sim='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="sr">Incluso</span>';
+const cel=(v,c)=>`<td data-c="${c}"${c===PL_DEST?' class="dest"':''}>${v===1?sim:v===0?'<span class="nao" aria-hidden="true">—</span><span class="sr">Não incluso</span>':v}</td>`;
+$('#pTab').insertAdjacentHTML('beforeend',`<thead><tr><td><span class="sr">Recurso</span></td>${PL.map((n,c)=>`<th scope="col" data-c="${c}"${c===PL_DEST?' class="dest"':''}>${c===PL_DEST?'<span class="p-tag">Recomendado</span>':''}<b>${n}</b></th>`).join('')}</tr></thead><tbody>${PF.map(([f,...v])=>`<tr><th scope="row">${f}</th>${v.map(cel).join('')}</tr>`).join('')}</tbody>`);
+// celular: seletor de plano (um de cada vez)
+$('#pChave').innerHTML=PL.map((n,c)=>`<button type="button" data-c="${c}" aria-pressed="${c===PL_DEST}">${n}</button>`).join('');
+$('#pChave').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('#pChave button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#pTab').dataset.sel=b.dataset.c});
+
+
+/* manifesto: cada palavra num span (o texto continua lido inteiro por leitores de tela) */
+(function quebra(n){[...n.childNodes].forEach(c=>{if(c.nodeType!==3)return quebra(c);const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(p=>{if(!p)return;if(/^\s+$/.test(p))f.append(p);else{const s=document.createElement('span');s.className='w';s.textContent=p;f.append(s)}});c.replaceWith(f)})})($('.manif'));
+
+/* menu */
+const folha=$('#folha'),mb=$('#menuBtn');
+function menu(on){folha.classList.toggle('on',on);mb.setAttribute('aria-expanded',on);$('main').inert=on;$('footer').inert=on;$('.faixa').inert=on;$$('#nav a').forEach(a=>a.inert=on);document.body.style.overflow=on?'hidden':'';(on?$('#menuFechar'):mb).focus()}
+mb.onclick=()=>menu(true);$('#menuFechar').onclick=()=>menu(false);folha.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu(false)));
+addEventListener('keydown',e=>{if(!folha.classList.contains('on'))return;if(e.key==='Escape')menu(false);if(e.key==='Tab'){const f=[...folha.querySelectorAll('a,button')],a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
+addEventListener('scroll',()=>$('#nav').classList.toggle('sombra',scrollY>10),{passive:true});
+
+/* animação em blocos
+   A entrada da abertura é CSS puro (não espera os scripts). Aqui ficam rolagem e revelações.
+   gsap.matchMedia reage ao vivo: ligar "menos movimento" com a página aberta desfaz tudo. */
+let lenis=null;
+addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!lenis||!a)return;const h=a.getAttribute('href');const t=h.length>1&&$(h);if(!t)return;e.preventDefault();lenis.scrollTo(t,{offset:-80});if(!t.hasAttribute('tabindex'))t.setAttribute('tabindex','-1');t.focus({preventScroll:true})});
+if(window.gsap&&window.ScrollTrigger){try{
+  gsap.registerPlugin(ScrollTrigger);window.__anim=1;
+  const raiz=document.documentElement;
+  gsap.matchMedia().add({ok:'(prefers-reduced-motion: no-preference)',desk:'(min-width:961px)',fino:'(pointer:fine)'},ctx=>{
+    const {ok,desk,fino}=ctx.conditions;
+    if(!ok){raiz.classList.remove('js');return}
+    raiz.classList.add('js');
+    // rolagem suave só com mouse; no toque fica a rolagem nativa
+    let tick=null;
+    if(fino&&window.Lenis){lenis=new Lenis({lerp:.1});lenis.on('scroll',ScrollTrigger.update);tick=t=>lenis.raf(t*1000);gsap.ticker.add(tick);gsap.ticker.lagSmoothing(0)}
+    // entradas sempre desaceleram no fim (ease-out); nada começa devagar
+    const EO='expo.out';
+    // ao rolar (só computador): a foto da abertura recua para o canto, separando-se do título
+    if(desk)gsap.to('.hero .foto',{scale:.92,transformOrigin:'100% 0%',ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
+    // blocos de foto: recorte que abre + zoom que assenta
+    $$('.rev').forEach(el=>{
+      // sem once:true: ao recarregar já rolado, gatilhos "once" se destroem no meio do refresh e derrubam a inicialização
+      const t=gsap.timeline({scrollTrigger:{trigger:el,start:'top 85%',toggleActions:'play none none none'}});
+      t.to(el,{clipPath:el.classList.contains('da-esq')?'inset(0 0% 0 0)':'inset(0 0 0 0%)',duration:1,ease:EO}).to(el.querySelector('img'),{scale:1,duration:1.4,ease:EO},0)});
+    // textos: um bloco por vez, sobem juntos com passo curto
+    ScrollTrigger.batch('.sobe',{start:'top 90%',onEnter:b=>{b=b.filter(e=>!e.dataset.viu);b.forEach(e=>e.dataset.viu=1);if(b.length)gsap.to(b,{opacity:1,y:0,duration:.6,ease:EO,stagger:.05,clearProps:'transform'})}}); // clearProps devolve o :active dos botões
+    // funções (computador): a moldura fica parada e troca de foto conforme a função chega ao centro;
+    // descendo, a foto nova sobe de baixo; subindo, desce de cima — a direção acompanha a rolagem
+    let tiraPalco=null;
+    if(desk){
+      const sec=$('#funcoes'),itens=$$('#fLista .f-item'),fotos=$$('#fMoldura img'),cont=$('#fMoldura .f-cont');
+      sec.classList.add('f-fixo');let atual=0;itens[0].classList.add('on');
+      // as fotos da moldura são baixadas quando a seção está a uma tela de distância (prontas antes da 1ª troca)
+      ScrollTrigger.create({trigger:sec,start:'top bottom+=100%',onEnter:()=>fotos.forEach(f=>f.removeAttribute('loading'))});
+      // só duas camadas: a foto que sai fica embaixo (1), a que entra por cima (2); o contador fica acima de tudo
+      const ativar=(i,desce)=>{if(i===atual)return;itens[atual].classList.remove('on');itens[i].classList.add('on');
+        fotos.forEach(f=>f.style.zIndex='');fotos[atual].style.zIndex=1;atual=i;cont.textContent=n2(i)+' / '+n2(itens.length-1);
+        const f=fotos[i];f.style.zIndex=2;gsap.fromTo(f,{clipPath:desce?'inset(100% 0% 0% 0%)':'inset(0% 0% 100% 0%)',scale:1.12},{clipPath:'inset(0% 0% 0% 0%)',scale:1,duration:.9,ease:EO,overwrite:true})};
+      // cada item fica ativo enquanto o centro dele está na faixa do centro da moldura (~55% da tela ± meia altura do item):
+      // as faixas dos itens se encostam, então sempre há exatamente um ativo e ele está ao lado da foto
+      itens.forEach((it,i)=>ScrollTrigger.create({trigger:it,start:'center 78%',end:'center 32%',onEnter:()=>ativar(i,true),onEnterBack:()=>ativar(i,false)}));
+      ScrollTrigger.refresh(); // o modo palco muda a altura da página: recalcula os gatilhos já criados
+      tiraPalco=()=>{sec.classList.remove('f-fixo');itens.forEach(it=>it.classList.remove('on'));fotos.forEach(f=>{f.style.zIndex='';f.style.clipPath='';f.style.transform=''})};
+    }
+    // contato: a logo em SVG se monta — o tubo do N se desenha pelo próprio traço, a rede se forma do centro
+    // para fora, os traços de velocidade esticam e o "UY" desliza. Sem loop: depois disso só reage ao mouse.
+    let tiraLogo=null;
+    {
+      const svg=$('#contato .lg-frente'),F=s=>svg.querySelector(s),FF=s=>[...svg.querySelectorAll(s)];
+      const tubo=FF('.nuy-n-tubo,.nuy-n-borda'),tons=FF('.nuy-n-dentro,.nuy-n-sobre'),fundo=$$('#contato .lg-fundo .nuy-nevoa,#contato .lg-fundo .nuy-n-halo'),
+        nos=FF('.nuy-nos circle'),linhas=FF('.nuy-linhas path'),tracos=FF('.nuy-tracos path'),uy=F('.nuy-uy');
+      // cada linha sabe quais nós liga (pelas coordenadas de ponta)
+      const P=nos.map(c=>({x:+c.getAttribute('cx'),y:+c.getAttribute('cy'),dx:0,dy:0}));
+      const ach=(x,y)=>P.findIndex(p=>Math.abs(p.x-x)<.05&&Math.abs(p.y-y)<.05);
+      const L=linhas.map(l=>{const v=l.getAttribute('d').match(/-?[\d.]+/g).map(Number);return [ach(v[0],v[1]),ach(v[2],v[3])]});
+      const D0=linhas.map(l=>l.getAttribute('d'));
+      [...tubo,...linhas].forEach(p=>p.setAttribute('pathLength','1'));
+      const cx=P.reduce((a,p)=>a+p.x,0)/P.length,cy=P.reduce((a,p)=>a+p.y,0)/P.length;
+      const doCentro=nos.map((c,i)=>i).sort((a,b)=>Math.hypot(P[a].x-cx,P[a].y-cy)-Math.hypot(P[b].x-cx,P[b].y-cy)).map(i=>nos[i]);
+      // opacidades finais vêm do próprio SVG (atributo opacity), para não divergir do arquivo vetorial
+      const opFinal=el=>+(el.getAttribute('opacity')||1);
+      gsap.set(tubo,{strokeDasharray:1,strokeDashoffset:1});
+      gsap.set([...fundo,...tons],{opacity:0});
+      gsap.set(nos,{scale:.3,opacity:0});
+      gsap.set(linhas,{strokeDasharray:1,strokeDashoffset:1});
+      gsap.set(tracos,{scaleX:0,opacity:0});
+      gsap.set(uy,{opacity:0,x:-28});
+      // traçar o tubo é movimento ao longo de um caminho na tela: in-out; o que entra usa ease-out
+      const t=gsap.timeline({paused:true})
+        .to(tubo,{strokeDashoffset:0,autoRound:false,duration:1.5,ease:'power2.inOut'},0)
+        .to(fundo,{opacity:i=>opFinal(fundo[i]),duration:1.2,ease:'power1.out'},.5)
+        .to(tons,{opacity:i=>opFinal(tons[i]),duration:.7,ease:'power1.out'},1.15) // tons internos e a diagonal por cima da rede
+        .to(doCentro,{scale:1,opacity:1,duration:.5,ease:'back.out(2.2)',stagger:.045},.85)
+        .to(linhas,{strokeDashoffset:0,autoRound:false,duration:.55,ease:'power2.out',stagger:{each:.018,from:'random'}},1)
+        .to(tracos,{scaleX:1,opacity:1,duration:.7,ease:EO,stagger:.06},1.25)
+        .to(uy,{opacity:1,x:0,duration:.9,ease:EO},1.2);
+      // end:'max' = qualquer posição depois do início conta: se a página abrir já abaixo da logo
+      // (recarga, link para o rodapé, matchMedia rodando de novo), ela se monta na hora em vez de ficar invisível
+      ScrollTrigger.create({trigger:svg,start:'top 85%',end:'max',onEnter:()=>t.play()});
+      // computador com mouse: os nós da rede são atraídos de leve pelo cursor e as linhas acompanham (mola)
+      let tiraIma=null;
+      if(desk&&fino){
+        const sec=$('#contato');let caixa=null,ate=0;
+        const medir=()=>{caixa=svg.getBoundingClientRect()};
+        const molas=P.map(p=>({p,xTo:gsap.quickTo(p,'dx',{duration:.7,ease:'power3'}),yTo:gsap.quickTo(p,'dy',{duration:.7,ease:'power3'})}));
+        const desenha=()=>{
+          if(performance.now()>ate)return; // só redesenha enquanto há movimento
+          P.forEach((p,i)=>{nos[i].setAttribute('cx',(p.x+p.dx).toFixed(1));nos[i].setAttribute('cy',(p.y+p.dy).toFixed(1))});
+          linhas.forEach((l,k)=>{const [a,b]=L[k];if(a<0||b<0)return;const A=P[a],B=P[b];l.setAttribute('d',`M${(A.x+A.dx).toFixed(1)} ${(A.y+A.dy).toFixed(1)}L${(B.x+B.dx).toFixed(1)} ${(B.y+B.dy).toFixed(1)}`)})};
+        const mover=e=>{if(e.pointerType!=='mouse'||t.progress()<1)return;if(!caixa)medir();const k=874/caixa.width,mx=(e.clientX-caixa.left)*k,my=(e.clientY-caixa.top)*k;
+          molas.forEach(({p,xTo,yTo})=>{const ddx=mx-p.x,ddy=my-p.y,d=Math.hypot(ddx,ddy),f=d<170?(1-d/170)*.32:0,m=Math.min(8,d*f)/(d||1);xTo(ddx*m);yTo(ddy*m)});ate=performance.now()+900}; // no máximo 8 unidades: nós sob o tubo não "saem" de trás do neon
+        const sair=()=>{molas.forEach(({xTo,yTo})=>{xTo(0);yTo(0)});ate=performance.now()+900};
+        gsap.ticker.add(desenha);
+        sec.addEventListener('pointerenter',medir);sec.addEventListener('pointermove',mover);sec.addEventListener('pointerleave',sair);
+        addEventListener('scroll',medir,{passive:true});addEventListener('resize',medir);
+        tiraIma=()=>{gsap.ticker.remove(desenha);sec.removeEventListener('pointerenter',medir);sec.removeEventListener('pointermove',mover);sec.removeEventListener('pointerleave',sair);
+          removeEventListener('scroll',medir);removeEventListener('resize',medir);
+          P.forEach((p,i)=>{p.dx=p.dy=0;nos[i].setAttribute('cx',p.x);nos[i].setAttribute('cy',p.y)});linhas.forEach((l,k)=>l.setAttribute('d',D0[k]))};
+      }
+      tiraLogo=()=>{if(tiraIma)tiraIma()};
+    }
+    // ABERTURA: a logo grande se monta, fica viva o tempo todo e, ao rolar, encolhe até o lugar dela no header
+    let tiraAb=null;
+    {
+      const box=$('#abLogo'),nav=$('#nav'),alvo=nav.querySelector('.logo img'),svg=box.querySelector('.lg-frente'),F=s=>svg.querySelector(s),FF=s=>[...svg.querySelectorAll(s)];
+      const tubo=FF('.nuy-n-tubo,.nuy-n-borda'),tons=FF('.nuy-n-dentro,.nuy-n-sobre'),halo=[...box.querySelectorAll('.lg-fundo .nuy-nevoa,.lg-fundo .nuy-n-halo')],
+        nos=FF('.nuy-nos circle'),linhas=FF('.nuy-linhas path'),tracos=FF('.nuy-tracos path'),uy=F('.nuy-uy'),luz=F('.nuy-n-luz');
+      const op=el=>+(el.getAttribute('opacity')||1);
+      [...tubo,...linhas].forEach(p=>p.setAttribute('pathLength','1'));
+      gsap.set(tubo,{strokeDasharray:1,strokeDashoffset:1});gsap.set([...halo,...tons],{opacity:0});gsap.set(nos,{scale:.3,opacity:0});
+      gsap.set(linhas,{strokeDasharray:1,strokeDashoffset:1});gsap.set(tracos,{scaleX:0,opacity:0});gsap.set(uy,{opacity:0,x:-28});
+      // vida contínua, discreta: um feixe percorre o neon, os nós respiram, as linhas e os riscos cintilam
+      const loops=[];
+      const viva=()=>{
+        gsap.set(luz,{opacity:.9,strokeDashoffset:0});
+        loops.push(
+          gsap.to(luz,{strokeDashoffset:-1,autoRound:false,duration:3.6,ease:'none',repeat:-1}),
+          gsap.to(nos,{scale:1.3,duration:1.1,ease:'sine.inOut',stagger:{each:.4,from:'random',repeat:-1,yoyo:true}}),
+          gsap.to(linhas,{opacity:.4,duration:1.4,ease:'sine.inOut',stagger:{each:.15,from:'random',repeat:-1,yoyo:true}}),
+          gsap.to(tracos,{scaleX:.6,opacity:.55,duration:.9,ease:'sine.inOut',stagger:{each:.3,from:'random',repeat:-1,yoyo:true}}),
+          gsap.fromTo(box.querySelector('.lg-fundo'),{opacity:1},{opacity:.6,duration:2.4,ease:'sine.inOut',repeat:-1,yoyo:true}));
+      };
+      gsap.timeline({delay:.55,onComplete:viva})
+        .to(tubo,{strokeDashoffset:0,autoRound:false,duration:1.4,ease:'power2.inOut'},0)
+        .to(halo,{opacity:i=>op(halo[i]),duration:1.1,ease:'power1.out'},.45)
+        .to(tons,{opacity:i=>op(tons[i]),duration:.7,ease:'power1.out'},1.05)
+        .to(nos,{scale:1,opacity:1,duration:.5,ease:'back.out(2.2)',stagger:{each:.04,from:'center'}},.8)
+        .to(linhas,{strokeDashoffset:0,autoRound:false,duration:.55,ease:'power2.out',stagger:{each:.016,from:'random'}},.95)
+        .to(tracos,{scaleX:1,opacity:1,duration:.7,ease:EO,stagger:.06},1.2)
+        .to(uy,{opacity:1,x:0,duration:.9,ease:EO},1.1);
+      // fora da tela, o ciclo para (não gasta bateria)
+      const pausa=on=>loops.forEach(l=>on?l.resume():l.pause());
+      ScrollTrigger.create({trigger:box,start:'top bottom',end:'bottom top',onToggle:s=>pausa(s.isActive)});
+      // voo até o header: a logo sobe com a própria rolagem e só encolhe e anda para o lado;
+      // termina exatamente quando o topo dela encontra o topo da logo do header (header fixo no alto)
+      const pos=el=>{let x=0,y=0;for(let e=el;e;e=e.offsetParent){x+=e.offsetLeft;y+=e.offsetTop}return{x,y}};
+      const M=()=>{const p=pos(box),r=alvo.getBoundingClientRect(),n=nav.getBoundingClientRect();
+        return {dx:r.left-p.x,s:r.width/box.offsetWidth,D:Math.max(1,p.y-(r.top-n.top))}};
+      raiz.classList.add('voo');
+      const chega=on=>{nav.classList.toggle('chegou',on);box.classList.toggle('foi',on)};
+      gsap.fromTo(box,{x:0,scale:1},{x:()=>M().dx,scale:()=>M().s,ease:'power1.inOut',
+        scrollTrigger:{start:0,end:()=>M().D,scrub:true,invalidateOnRefresh:true,onUpdate:s=>chega(s.progress>.998),onRefresh:s=>chega(s.progress>.998)}});
+      tiraAb=()=>{loops.forEach(l=>l.kill());raiz.classList.remove('voo');chega(false)};
+    }
+    // manifesto: as palavras acendem no ritmo da leitura, amarradas à rolagem (vai e volta)
+    gsap.fromTo('.manif .w',{opacity:.38},{opacity:1,ease:'none',stagger:.08,scrollTrigger:{trigger:'.manif',start:'top 82%',end:'bottom 62%',scrub:.6}});
+    // modalidades: foto que segue o cursor com atraso de mola, inclina com a velocidade
+    // e troca por recorte de baixo para cima ao passar de um esporte para outro
+    let tiraCursor=null;
+    if(desk&&fino)tiraCursor=(()=>{
+      const lista=$('#mLista'),cur=document.createElement('div'),imgs={};
+      cur.className='m-cursor';cur.setAttribute('aria-hidden','true');document.body.appendChild(cur);
+      // as fotos do cursor só são baixadas quando o mouse chega na lista pela primeira vez
+      const montar=()=>{if(Object.keys(imgs).length)return;$$('#mLista .m-item').forEach(a=>{const i=a.querySelector('img').cloneNode();i.removeAttribute('loading');i.dataset.k=a.dataset.k;imgs[a.dataset.k]=i;cur.appendChild(i)})};
+      // a foto mora no vão vazio entre os nomes e as descrições: segue o ponteiro na vertical
+      // e só se desloca um pouco na horizontal, então nunca tapa o texto que está sendo lido
+      gsap.set(cur,{xPercent:-50,yPercent:-50,scale:.86,autoAlpha:0});
+      const xTo=gsap.quickTo(cur,'x',{duration:.6,ease:'power3'}),yTo=gsap.quickTo(cur,'y',{duration:.6,ease:'power3'}),rTo=gsap.quickTo(cur,'rotation',{duration:.8,ease:'power3'});
+      let lx=0,ly=0,atual=null,z=1,parado,dentro=false,vao=0;
+      const medirVao=()=>{const nomes=Math.max(...$$('#mLista .m-nome').map(n=>{const r=document.createRange();r.selectNodeContents(n);return r.getBoundingClientRect().right})),desc=Math.min(...$$('#mLista .m-desc').map(d=>d.getBoundingClientRect().left));vao=(nomes+desc)/2};
+      const alvoX=x=>vao+(x-vao)*.12;
+      const mouse=e=>e.pointerType==='mouse';
+      const mover=e=>{if(!mouse(e))return;xTo(alvoX(e.clientX));yTo(e.clientY);rTo(gsap.utils.clamp(-6,6,(e.clientX-lx)*.3));lx=e.clientX;ly=e.clientY;clearTimeout(parado);parado=setTimeout(()=>rTo(0),90)};
+      const entrar=e=>{if(!mouse(e))return;montar();medirVao();dentro=true;lx=e.clientX;ly=e.clientY;gsap.set(cur,{x:alvoX(lx),y:ly});gsap.to(cur,{autoAlpha:1,scale:1,duration:.5,ease:'expo.out',overwrite:'auto'})};
+      const sair=()=>{dentro=false;atual=null;gsap.to(cur,{autoAlpha:0,scale:.86,duration:.3,ease:'power2.out',overwrite:'auto'})};
+      const trocar=e=>{if(!mouse(e))return;montar();const a=e.target.closest('.m-item');if(!a||a.dataset.k===atual)return;atual=a.dataset.k;const i=imgs[atual];i.style.zIndex=++z;
+        gsap.fromTo(i,{clipPath:'inset(100% 0% 0% 0%)',scale:1.15},{clipPath:'inset(0% 0% 0% 0%)',scale:1,duration:.6,ease:'expo.out',overwrite:true})};
+      // rolar com o mouse parado não gera pointermove: confere o que está sob o ponteiro
+      const conferir=()=>{if(!dentro)return;const el=document.elementFromPoint(lx,ly);if(!el||!lista.contains(el))sair();else trocar({pointerType:'mouse',target:el})};
+      lista.addEventListener('pointerover',trocar);lista.addEventListener('pointerenter',entrar);lista.addEventListener('pointerleave',sair);lista.addEventListener('pointermove',mover);addEventListener('scroll',conferir,{passive:true});
+      return ()=>{lista.removeEventListener('pointerover',trocar);lista.removeEventListener('pointerenter',entrar);lista.removeEventListener('pointerleave',sair);lista.removeEventListener('pointermove',mover);removeEventListener('scroll',conferir);clearTimeout(parado);cur.remove()};
+    })();
+    return ()=>{if(tick)gsap.ticker.remove(tick);if(lenis){lenis.destroy();lenis=null}if(tiraCursor)tiraCursor();if(tiraPalco)tiraPalco();if(tiraLogo)tiraLogo();if(tiraAb)tiraAb()};
+  });
+}catch(e){console.error('[nuy] animações desligadas:',e);document.documentElement.classList.remove('js')}}else{document.documentElement.classList.remove('js')}
+</script>
+</body>
+</html>
