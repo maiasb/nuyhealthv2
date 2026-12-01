@@ -4,7 +4,9 @@
 - (nada)
 
 ## Pendente
-- [ ] Política de privacidade: preencher `[NOME DO ENCARREGADO]`, `[E-MAIL DO ENCARREGADO]` e `[LISTA DE FORNECEDORES E PAÍSES]` (cliente/jurídico).
+- [ ] Encarregado de dados (validar com advogado/lgpd-specialist): seção removida da política em 2026-11-30 e contato dos direitos do titular trocado por comercial@nuyhealth.com.br. Decidir se a ORBE (ME) está dispensada pela Resolução CD/ANPD nº 2/2022 — a dispensa não vale para tratamento de alto risco (dados de saúde do app). Se não estiver, indicar o encarregado e recolocar a seção com nome e e-mail.
+- [ ] FormSubmit (provisório): adotado nos formulários e citado na política (seções 2 e 7). O site do fornecedor (operado sob a marca Devro LABS) não informa país, servidores nem retenção dos envios. Reavaliar por alternativa com garantias claras (ex.: endpoint próprio na Vercel enviando por e-mail transacional) quando houver backend ou antes do lançamento.
+- [ ] Lista de fornecedores na política (seção 7): hoje só FormSubmit. Completar com a validação jurídica: hospedagem (Vercel, EUA), e-mail do domínio (Hostinger) e os fornecedores do app (pagamento, IA, videochamada, mensagens, análise) quando forem contratados.
 - [ ] **Definir o domínio final** e então: adicionar `<link rel="canonical">`, `og:url` e `og:image` (URL absoluta de `img/og-nuy-health.jpg`, 1200x630) no `index.html`; criar `sitemap.xml` (só `/`; termos e privacidade estão noindex) e acrescentar `Sitemap: https://DOMINIO/sitemap.xml` ao `robots.txt`; acrescentar `url` e `logo` ao JSON-LD.
 - [ ] Depois do domínio: redirecionar o domínio antigo `nuy4.vercel.app` para o final, para não haver conteúdo duplicado. Cadastrar no Search Console e enviar o sitemap.
 - [ ] Cliente informar: horário, redes sociais (`sameAs`). Só então enriquecer o JSON-LD (`LocalBusiness`) e criar o Perfil da Empresa no Google.
@@ -15,6 +17,8 @@
 - [ ] Ativar o FormSubmit (clicar no e-mail de ativação no primeiro envio), conforme o BRIEFING.md.
 
 ## Feito
+
+- 2026-11-30: política de privacidade sem a seção do encarregado (contato: comercial@nuyhealth.com.br), FormSubmit na lista de fornecedores, idade mínima 18 e Google Fonts retirado (fontes autohospedadas).
 
 - 2026-11-30: páginas legais com fontes autohospedadas (`fonts/archivo-latin-800-900.woff2`, cobre wdth 125); `favicon.ico` só com 16/32/48 px (105 KB → 7 KB).
 
