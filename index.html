@@ -343,6 +343,7 @@ p{color:var(--mut)}
 .canal{display:inline-flex;min-height:44px;align-items:center;font-family:var(--t);font-size:clamp(20px,1.9vw,28px);font-weight:700;letter-spacing:-.01em;color:var(--tx);background:linear-gradient(var(--verde),var(--verde)) left calc(100% - 4px)/28px 2px no-repeat;transition:background-size .45s var(--e-out),color .2s ease}
 .canal-email{font-size:clamp(18px,1.6vw,24px)}
 @media (hover:hover){.canal:hover{background-size:100% 2px}}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .canal-mudo{font-family:var(--t);font-size:clamp(20px,1.9vw,28px);font-weight:700;color:var(--mut)}
 
 /* rodapé */
@@ -429,7 +430,7 @@ p{color:var(--mut)}
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
-<div class="faixa"><div class="wrap"><span>Pré-lançamento em <b>Itabaiana/SE</b></span><span>Comercial: <a href="tel:+5579991146836"><b>(79) 99114-6836</b></a></span></div></div>
+<div class="faixa"><div class="wrap"><span>Pré-lançamento em <b>Itabaiana/SE</b></span><span>Comercial: <a href="tel:+5579991146836"><b>(79) 99114-6836</b></a> · <a href="https://wa.me/5579991146836" target="_blank" rel="noopener"><b>WhatsApp</b><span class="sr-only"> (abre em nova aba)</span></a></span></div></div>
 
 <header class="nav" id="nav">
   <div class="wrap">
@@ -557,7 +558,7 @@ p{color:var(--mut)}
       <article class="sobe"><h3>Arenas e quadras</h3><ul><li>Mostre os horários livres da semana</li><li>Receba grupos já formados pelo app</li><li>Ocupe os horários vagos</li></ul></article>
       <article class="sobe"><h3>Profissionais<small>Personal, nutricionista e fisioterapeuta</small></h3><ul><li>Encontre clientes na sua região</li><li>Divulgue seus horários e serviços</li><li>Atenda presencialmente ou por vídeo</li></ul></article>
     </div>
-    <div class="acoes-p sobe"><a class="btn btn-v" href="#contato" data-form="parceiro">Quero ser parceiro</a><span>ou fale com o comercial: <a class="tx" href="tel:+5579991146836">(79) 99114-6836</a><a class="tx" href="mailto:comercial@nuyhealth.com.br">comercial@nuyhealth.com.br</a></span></div>
+    <div class="acoes-p sobe"><a class="btn btn-v" href="#contato" data-form="parceiro">Quero ser parceiro</a><span>ou fale com o comercial: <a class="tx" href="tel:+5579991146836">(79) 99114-6836</a><a class="tx" href="https://wa.me/5579991146836" target="_blank" rel="noopener">WhatsApp<span class="sr-only"> (abre em nova aba)</span></a><a class="tx" href="mailto:comercial@nuyhealth.com.br">comercial@nuyhealth.com.br</a></span></div>
   </div>
 </section>
 
@@ -603,7 +604,7 @@ p{color:var(--mut)}
     </div>
     <div class="fim-acao sobe"><a class="btn btn-v" href="mailto:comercial@nuyhealth.com.br?subject=Quero%20participar%20do%20lan%C3%A7amento" data-form="lancamento">Quero participar do lançamento</a><p>Deixe seu contato e avisamos você primeiro quando o app chegar.</p></div>
     <div class="fim-canais">
-      <div class="sobe"><p class="rot">Telefone e WhatsApp</p><a class="canal" href="tel:+5579991146836">(79) 99114-6836</a></div>
+      <div class="sobe"><p class="rot">Telefone e WhatsApp</p><a class="canal" href="tel:+5579991146836">(79) 99114-6836</a><a class="canal canal-email" href="https://wa.me/5579991146836" target="_blank" rel="noopener">WhatsApp<span class="sr-only"> (abre em nova aba)</span></a></div>
       <div class="sobe"><p class="rot">E-mail comercial</p><a class="canal canal-email" href="mailto:comercial@nuyhealth.com.br">comercial@<wbr>nuyhealth.com.br</a></div>
       <div class="sobe"><p class="rot">App Store e Google Play</p><span class="canal-mudo">No lançamento</span></div>
     </div>
@@ -622,7 +623,7 @@ p{color:var(--mut)}
 <script src="js/gsap.min.js"></script>
 <script src="js/ScrollTrigger.min.js"></script>
 <script src="js/lenis.min.js"></script>
-<script src="js/nuy-contato.js?v=7"></script>
+<script src="js/nuy-contato.js?v=8"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -683,6 +684,7 @@ $('#pChave').addEventListener('click',e=>{const b=e.target.closest('button');if(
 /* menu */
 const folha=$('#folha'),mb=$('#menuBtn');
 function menu(on){folha.classList.toggle('on',on);mb.setAttribute('aria-expanded',on);$('main').inert=on;$('footer').inert=on;$('.faixa').inert=on;$$('#nav a').forEach(a=>a.inert=on);document.body.style.overflow=on?'hidden':'';(on?$('#menuFechar'):mb).focus()}
+document.addEventListener('nuy:modal',e=>{if(e.detail&&folha.classList.contains('on'))menu(false)});
 mb.onclick=()=>menu(true);$('#menuFechar').onclick=()=>menu(false);folha.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu(false)));
 addEventListener('keydown',e=>{if(!folha.classList.contains('on'))return;if(e.key==='Escape')menu(false);if(e.key==='Tab'){const f=[...folha.querySelectorAll('a,button')],a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
 addEventListener('scroll',()=>$('#nav').classList.toggle('sombra',scrollY>10),{passive:true});

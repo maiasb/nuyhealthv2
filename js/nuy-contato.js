@@ -11,7 +11,7 @@
 'use strict';
 const DESTINO = 'comercial@nuyhealth.com.br';
 const ENDPOINT = 'https://formsubmit.co/ajax/' + DESTINO;
-const TEL = '(79) 99114-6836', TEL_LINK = 'tel:+5579991146836';
+const TEL = '(79) 99114-6836', TEL_LINK = 'tel:+5579991146836', WA_LINK = 'https://wa.me/5579991146836';
 const PRIVACIDADE = window.NUY_PRIVACIDADE || 'politica-de-privacidade.html';
 const IBGE = uf => `https://servicodados.ibge.gov.br/api/v1/localidades/estados/${uf}/municipios?orderBy=nome`;
 const UF_PADRAO = 'SE';
@@ -125,7 +125,7 @@ const FORMS = {
         ${local}
       </div>
       <fieldset data-min="1"><legend>Quais atividades despertam seu interesse?${ast}<span class="sr-only"> (obrigatório)</span> <span class="nf-opc">Pode marcar mais de uma.</span></legend>
-        <div class="nf-chips">${chips('Atividades de interesse', 'checkbox', ['Musculação', 'Corrida', 'Futebol', 'Vôlei', 'Natação', 'Lutas', 'Pilates', 'Outras'])}</div></fieldset>
+        <div class="nf-chips">${chips('Atividades de interesse', 'checkbox', ['Musculação', 'Corrida', 'Futebol', 'Vôlei', 'Natação', 'Ciclismo', 'Lutas', 'Pilates', 'Outras'])}</div></fieldset>
       <fieldset><legend>Como está sua rotina de atividades?${opc}</legend>
         <div class="nf-chips">${chips('Rotina de atividades', 'radio', ['Quero começar', 'Quero voltar a praticar', 'Já pratico regularmente'])}</div></fieldset>`
   },
@@ -171,7 +171,7 @@ function montar() {
         <button type="button" data-aba="usuario">${FORMS.usuario.aba}</button>
         <button type="button" data-aba="parceiro">${FORMS.parceiro.aba}</button>
       </div>
-      <p class="nf-alt">Prefere falar direto?<a href="${TEL_LINK}">${TEL}</a><a href="mailto:${DESTINO}">${DESTINO}</a></p>
+      <p class="nf-alt">Prefere falar direto?<a href="${TEL_LINK}">${TEL}</a><a href="${WA_LINK}" target="_blank" rel="noopener">WhatsApp<span class="sr-only"> (abre em nova aba)</span></a><a href="mailto:${DESTINO}">${DESTINO}</a></p>
     </div>
     <div class="nf-corpo"></div>
   </div>`;
@@ -224,8 +224,15 @@ async function carregaCidades(uf, form, manter) {
 }
 
 /* ---------- telefone: (79) 99999-9999 ---------- */
-function mascara(i) {
-  const d = i.value.replace(/\D/g, '').slice(0, 11);
+// só DDD + número: o +55 colado (12 ou 13 dígitos) é descartado
+// o 55 só é tratado como país se vier com "+" ou de uma vez (colar, autopreencher); digitado pode ser o DDD 55 (RS)
+function digitosTel(v, colado) {
+  let d = v.replace(/\D/g, '');
+  if ((colado || /^\s*\+/.test(v)) && (d.length === 12 || d.length === 13) && d.startsWith('55')) d = d.slice(2);
+  return d.slice(0, 11);
+}
+function mascara(i, colado) {
+  const d = digitosTel(i.value, colado);
   i.value = d.length < 3 ? d.replace(/^(\d{1,2})/, '($1') :
     d.length < 7 ? d.replace(/^(\d{2})(\d+)/, '($1) $2') :
     d.length < 11 ? d.replace(/^(\d{2})(\d{4})(\d+)/, '($1) $2-$3') : d.replace(/^(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
@@ -246,7 +253,7 @@ function marcaErro(alvo, texto) {
 }
 
 // modalidade clicada na página (data-k) já vem marcada nas atividades
-const MOD = { corrida: 'Corrida', volei: 'Vôlei', futebol: 'Futebol', natacao: 'Natação', academia: 'Musculação' };
+const MOD = { corrida: 'Corrida', volei: 'Vôlei', futebol: 'Futebol', natacao: 'Natação', pedal: 'Ciclismo', academia: 'Musculação' };
 
 function render(tipo, trocando, k) {
   atual = tipo === 'parceiro' ? 'parceiro' : 'usuario';
@@ -269,7 +276,7 @@ function render(tipo, trocando, k) {
     </form>`;
   const form = corpo.querySelector('form');
   form.addEventListener('submit', enviar);
-  form.querySelectorAll('[data-tel]').forEach(i => i.addEventListener('input', () => mascara(i)));
+  form.querySelectorAll('[data-tel]').forEach(i => i.addEventListener('input', e => mascara(i, e.inputType !== 'insertText')));
   form.querySelector('[name="Estado"]').addEventListener('change', e => carregaCidades(e.target.value, form));
   form.addEventListener('change', e => { if (e.target.getAttribute('aria-invalid')) limpaErros(form); });
   // rotina é opcional: segundo clique no mesmo rádio desmarca
@@ -294,7 +301,7 @@ async function enviar(e) {
     }
     // campo desativado escapa da validação do navegador (cidades ainda carregando)
     if (i.name === 'Cidade' && (i.disabled || !i.value.trim())) { ruim = i; texto = i.disabled ? 'Aguarde carregar as cidades e escolha a sua.' : 'Escolha a cidade.'; break; }
-    if (i.dataset.tel !== undefined && i.value && i.value.replace(/\D/g, '').length < 10) { ruim = i; texto = 'Informe o WhatsApp com DDD, por exemplo (79) 99999-9999.'; break; }
+    if (i.dataset.tel !== undefined && i.value && digitosTel(i.value).length < 10) { ruim = i; texto = 'Informe o WhatsApp com DDD, por exemplo (79) 99999-9999.'; break; }
     if (!i.checkValidity()) {
       ruim = i;
       texto = i.type === 'email' && i.value ? 'Confira o e-mail, por exemplo nome@email.com.' : i.tagName === 'SELECT' ? 'Escolha uma opção para continuar.' : texto;
@@ -332,7 +339,8 @@ async function enviar(e) {
 
 function abrir(tipo, origem) {
   if (!fundo) montar();
-  voltar = origem || document.activeElement;
+  document.dispatchEvent(new CustomEvent('nuy:modal', { detail: true }));   // a página fecha o menu do celular, se aberto
+  voltar = origem && origem.closest && origem.closest('#folha') ? document.getElementById('menuBtn') : (origem || document.activeElement);   // link do menu some ao fechar
   render(tipo, false, origem && origem.dataset && origem.dataset.k);
   fundo.scrollTop = 0;
   fundo.classList.add('on');

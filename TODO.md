@@ -4,6 +4,16 @@
 - (nada)
 
 ## Pendente
+- [ ] Revisão (opcionais): cursor pula para o fim ao editar no meio do telefone; "+55" digitado à mão é cortado pela máscara; reverificar em aparelho real/Safari o foco ao fechar o modal.
+- [ ] Revisão (cosmético): link de WhatsApp no bloco "Telefone e WhatsApp" usa a classe `canal-email`.
+- [ ] QA-02/UX-06: modal consulta o IBGE ao abrir (agora citado na Política §2 e §6); avaliar cidade fixa Itabaiana/SE como na v1 (decisão do cliente).
+- [ ] UX-01: no celular o CTA principal tende a ficar abaixo da dobra (confirmar em aparelho); mover a foto para depois do botão.
+- [ ] UX-08: modal no celular começa com o primeiro campo fora da tela.
+- [ ] UX-07: formulário de parceiro com 7 obrigatórios (decisão do cliente).
+- [ ] Retirar o aviso "Versão preliminar, em revisão" das páginas legais após a revisão do advogado. Validar com advogado: exceção de guarda por obrigação legal e eliminação de dados de menor (Política §11, comentário no HTML).
+- [ ] Política §2 reflete o formulário atual (cidade/UF do IBGE); se `js/nuy-contato.js` mudar (campos, IBGE, FormSubmit), reajustar a política no mesmo trabalho.
+- [ ] Antes de divulgar: envio de teste combinado com o cliente.
+- [ ] Demais achados: `docs/ux/2026-11-30-auditoria-ux.md` e `docs/qa/2026-11-30-exploratorio.md`.
 - [ ] Encarregado de dados (validar com advogado/lgpd-specialist): seção removida da política em 2026-11-30 e contato dos direitos do titular trocado por comercial@nuyhealth.com.br. Decidir se a ORBE (ME) está dispensada pela Resolução CD/ANPD nº 2/2022 — a dispensa não vale para tratamento de alto risco (dados de saúde do app). Se não estiver, indicar o encarregado e recolocar a seção com nome e e-mail.
 - [ ] FormSubmit (provisório): adotado nos formulários e citado na política (seções 2 e 7). O site do fornecedor (operado sob a marca Devro LABS) não informa país, servidores nem retenção dos envios. Reavaliar por alternativa com garantias claras (ex.: endpoint próprio na Vercel enviando por e-mail transacional) quando houver backend ou antes do lançamento.
 - [ ] Lista de fornecedores na política (seção 7): hoje só FormSubmit. Completar com a validação jurídica: hospedagem (Vercel, EUA), e-mail do domínio (Hostinger) e os fornecedores do app (pagamento, IA, videochamada, mensagens, análise) quando forem contratados.
@@ -17,6 +27,16 @@
 - [ ] Ativar o FormSubmit (clicar no e-mail de ativação no primeiro envio), conforme o BRIEFING.md.
 
 ## Feito
+
+- 2026-12-01: aviso das páginas legais trocado de "Modelo para revisão jurídica" para "Versão preliminar, em revisão. Pode ser atualizada antes do lançamento." Retirar após a revisão do advogado ou na publicação definitiva.
+
+- 2026-12-01: pós-revisão (dev-reviewer): máscara do WhatsApp só descarta o 55 com "+" ou entrada de uma vez (colar/autopreencher), preservando DDD 55; foco volta ao botão Menu quando o modal abriu por link do menu do celular. Veredito do revisor: pode ir para commit.
+
+- 2026-12-01: correções de QA/UX do formulário (`js/nuy-contato.js`, `index.html`): +55 colado é descartado e o WhatsApp exige 10–11 dígitos (QA-03); Ciclismo no mapa `MOD` e nos chips (QA-01/UX-05); menu do celular fecha ao abrir o modal (UX-04); link `wa.me` ao lado do `tel:` na faixa, em Parceiros, no fim da página e no modal (UX-09/UX-14).
+
+- 2026-12-01: Termos §2 e Política §11: idade mínima 18 anos, sem exceção para adolescentes; §11 diz que menores não são público-alvo e que dados de menor identificados serão eliminados. Política §2 e §6: coleta conforme o formulário (campos, tipo de contato, data, página de origem, novidades pelo WhatsApp) e consulta ao IBGE feita pelo navegador (só a UF na URL; IP chega ao IBGE). QA-02 quanto ao texto da política resolvido; a decisão de manter o IBGE ou fixar Itabaiana/SE continua com o cliente. Data atualizada para 01/12/2026. Texto continua rascunho pendente de revisão jurídica.
+
+- 2026-12-01: auditoria UI/UX (dev-uiux, estática) e QA exploratório (dev-qa, Chrome) da v2 — `docs/ux/2026-11-30-auditoria-ux.md`, `docs/qa/2026-11-30-exploratorio.md`. Parecer QA: GO (corrigir QA-03 antes de divulgar).
 
 - 2026-11-30: ícones de Instagram, Facebook, TikTok e YouTube no rodapé, sem link até o cliente enviar os endereços.
 
