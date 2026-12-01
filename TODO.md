@@ -12,11 +12,11 @@
 - [ ] UX-07: formulário de parceiro com 7 obrigatórios (decisão do cliente).
 - [ ] Retirar o aviso "Versão preliminar, em revisão" das páginas legais após a revisão do advogado. Validar com advogado: exceção de guarda por obrigação legal e eliminação de dados de menor (Política §11, comentário no HTML).
 - [ ] Política §2 reflete o formulário atual (cidade/UF do IBGE); se `js/nuy-contato.js` mudar (campos, IBGE, FormSubmit), reajustar a política no mesmo trabalho.
-- [ ] Antes de divulgar: envio de teste combinado com o cliente.
+- [ ] Antes de divulgar: envio de teste combinado com o cliente. O primeiro envio manda o e-mail de ativação do FormSubmit para `comercial@nuyhealth.com.br`; clicar no link para liberar o recebimento.
 - [ ] Demais achados: `docs/ux/2026-11-30-auditoria-ux.md` e `docs/qa/2026-11-30-exploratorio.md`.
 - [ ] Encarregado de dados (validar com advogado/lgpd-specialist): seção removida da política em 2026-11-30 e contato dos direitos do titular trocado por comercial@nuyhealth.com.br. Decidir se a ORBE (ME) está dispensada pela Resolução CD/ANPD nº 2/2022 — a dispensa não vale para tratamento de alto risco (dados de saúde do app). Se não estiver, indicar o encarregado e recolocar a seção com nome e e-mail.
 - [ ] FormSubmit (provisório): adotado nos formulários e citado na política (seções 2 e 7). O site do fornecedor (operado sob a marca Devro LABS) não informa país, servidores nem retenção dos envios. Reavaliar por alternativa com garantias claras (ex.: endpoint próprio na Vercel enviando por e-mail transacional) quando houver backend ou antes do lançamento.
-- [ ] Lista de fornecedores na política (seção 7): hoje só FormSubmit. Completar com a validação jurídica: hospedagem (Vercel, EUA), e-mail do domínio (Hostinger) e os fornecedores do app (pagamento, IA, videochamada, mensagens, análise) quando forem contratados.
+- [ ] Lista de fornecedores na política (seção 7): hoje só FormSubmit. Completar com a validação jurídica: hospedagem (Vercel, EUA), e-mail do domínio (Hostinger) e os fornecedores do app (pagamento, IA, videochamada, mensagens, análise) quando forem contratados. Incluir também que o FormSubmit recebe o IP e dados técnicos de quem envia (observação do dev-reviewer, 2026-12-01).
 - [ ] **Definir o domínio final** e então: adicionar `<link rel="canonical">`, `og:url` e `og:image` (URL absoluta de `img/og-nuy-health.jpg`, 1200x630) no `index.html`; criar `sitemap.xml` (só `/`; termos e privacidade estão noindex) e acrescentar `Sitemap: https://DOMINIO/sitemap.xml` ao `robots.txt`; acrescentar `url` e `logo` ao JSON-LD.
 - [ ] Depois do domínio: redirecionar o domínio antigo `nuy4.vercel.app` para o final, para não haver conteúdo duplicado. Cadastrar no Search Console e enviar o sitemap.
 - [ ] Cliente informar horário e redes sociais: ligar os ícones do rodapé (`.redes` no `index.html`: trocar cada `<span role="img">` por `<a target="_blank" rel="noopener">`) e acrescentar `sameAs` no JSON-LD. Endereço não será publicado (decisão de 2026-11-30): criar o Perfil da Empresa no Google como empresa que atende na região (telefone igual ao site; o cadastro do CNPJ está com (79) 9114-6836, sem o 9).
@@ -24,7 +24,6 @@
 - [ ] Rodar Lighthouse móvel (mediana de 3) e PageSpeed Insights na URL publicada; esta varredura não mediu (Lighthouse não instalado).
 - [ ] Opcional: GSAP + ScrollTrigger + Lenis somam ~133 KB sem compressão; avaliar só se o INP/TBT de campo indicar problema.
 - [ ] Vercel (conta maiasb) suspensa por falta de forma de pagamento: regularizar, criar o projeto ligado a `maiasb/nuyhealthv2` e renomear `nuy4.vercel.app` → `nuyhealthv2` (pedido do Igor, 2026-11-30).
-- [ ] Ativar o FormSubmit (clicar no e-mail de ativação no primeiro envio), conforme o BRIEFING.md.
 
 ## Feito
 
