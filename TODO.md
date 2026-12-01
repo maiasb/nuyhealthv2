@@ -9,14 +9,18 @@
 - [ ] Lista de fornecedores na política (seção 7): hoje só FormSubmit. Completar com a validação jurídica: hospedagem (Vercel, EUA), e-mail do domínio (Hostinger) e os fornecedores do app (pagamento, IA, videochamada, mensagens, análise) quando forem contratados.
 - [ ] **Definir o domínio final** e então: adicionar `<link rel="canonical">`, `og:url` e `og:image` (URL absoluta de `img/og-nuy-health.jpg`, 1200x630) no `index.html`; criar `sitemap.xml` (só `/`; termos e privacidade estão noindex) e acrescentar `Sitemap: https://DOMINIO/sitemap.xml` ao `robots.txt`; acrescentar `url` e `logo` ao JSON-LD.
 - [ ] Depois do domínio: redirecionar o domínio antigo `nuy4.vercel.app` para o final, para não haver conteúdo duplicado. Cadastrar no Search Console e enviar o sitemap.
-- [ ] Cliente informar: horário, redes sociais (`sameAs`). Só então enriquecer o JSON-LD (`LocalBusiness`) e criar o Perfil da Empresa no Google.
+- [ ] Cliente informar horário e redes sociais: ligar os ícones do rodapé (`.redes` no `index.html`: trocar cada `<span role="img">` por `<a target="_blank" rel="noopener">`) e acrescentar `sameAs` no JSON-LD. Endereço não será publicado (decisão de 2026-11-30): criar o Perfil da Empresa no Google como empresa que atende na região (telefone igual ao site; o cadastro do CNPJ está com (79) 9114-6836, sem o 9).
 - [ ] Pós-revisão jurídica: trocar `noindex,nofollow` por `index,follow` em `termos-de-uso.html` e `politica-de-privacidade.html`.
-- [ ] Imagens: `natacao.webp`/`futebol.webp` (1200 px) só aparecem via versões `-800`; reencode a q78 ganhou ~10%, não compensa a perda. Nada a fazer salvo troca de arte.
 - [ ] Rodar Lighthouse móvel (mediana de 3) e PageSpeed Insights na URL publicada; esta varredura não mediu (Lighthouse não instalado).
 - [ ] Opcional: GSAP + ScrollTrigger + Lenis somam ~133 KB sem compressão; avaliar só se o INP/TBT de campo indicar problema.
+- [ ] Vercel (conta maiasb) suspensa por falta de forma de pagamento: regularizar, criar o projeto ligado a `maiasb/nuyhealthv2` e renomear `nuy4.vercel.app` → `nuyhealthv2` (pedido do Igor, 2026-11-30).
 - [ ] Ativar o FormSubmit (clicar no e-mail de ativação no primeiro envio), conforme o BRIEFING.md.
 
 ## Feito
+
+- 2026-11-30: ícones de Instagram, Facebook, TikTok e YouTube no rodapé, sem link até o cliente enviar os endereços.
+
+- 2026-11-30: imagens `natacao.webp`/`futebol.webp` avaliadas; reencode a q78 ganhava ~10% com perda e a página usa as versões `-800`. Mantidas.
 
 - 2026-11-30: política de privacidade sem a seção do encarregado (contato: comercial@nuyhealth.com.br), FormSubmit na lista de fornecedores, idade mínima 18 e Google Fonts retirado (fontes autohospedadas).
 
