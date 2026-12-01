@@ -15,6 +15,8 @@
 
 ## Feito
 
+- 2026-11-30: data de publicação dos termos e da política preenchida (30/11/2026). Regra: atualizar para o dia do push quando o dia mudar.
+
 - 2026-11-30: `noindex` na home até o domínio final (mesma regra da v1). Ao publicar no domínio definitivo, trocar por `index,follow,max-image-preview:large` no mesmo deploy.
 
 - 2026-11-30: razão social (ORBE SOLUÇÕES TECNOLÓGICAS LTDA) e CNPJ 70.178.097/0001-02 preenchidos em termos de uso e política de privacidade. Endereço da sede não publicado (decisão de 2026-11-30); trecho "com sede em" removido da política. Idade mínima nos termos: 18 anos.
