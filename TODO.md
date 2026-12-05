@@ -4,12 +4,11 @@
 - (nada)
 
 ## Pendente
+- [ ] Cliente escolheu a v1 como principal (e-mail de 04/12/2026); a v2 serve de fonte de elementos. Decidir com o cliente se a v2 continua publicada.
 - [ ] Revisão (opcionais): cursor pula para o fim ao editar no meio do telefone; "+55" digitado à mão é cortado pela máscara; reverificar em aparelho real/Safari o foco ao fechar o modal.
 - [ ] Revisão (cosmético): link de WhatsApp no bloco "Telefone e WhatsApp" usa a classe `canal-email`.
-- [ ] QA-02/UX-06: modal consulta o IBGE ao abrir (agora citado na Política §2 e §6); avaliar cidade fixa Itabaiana/SE como na v1 (decisão do cliente).
 - [ ] UX-01: no celular o CTA principal tende a ficar abaixo da dobra (confirmar em aparelho); mover a foto para depois do botão.
 - [ ] UX-08: modal no celular começa com o primeiro campo fora da tela.
-- [ ] UX-07: formulário de parceiro com 7 obrigatórios (decisão do cliente).
 - [ ] Retirar o aviso "Versão preliminar, em revisão" das páginas legais após a revisão do advogado. Validar com advogado: exceção de guarda por obrigação legal e eliminação de dados de menor (Política §11, comentário no HTML).
 - [ ] Política §2 reflete o formulário atual (cidade/UF do IBGE); se `js/nuy-contato.js` mudar (campos, IBGE, FormSubmit), reajustar a política no mesmo trabalho.
 - [ ] Antes de divulgar: envio de teste combinado com o cliente. O primeiro envio manda o e-mail de ativação do FormSubmit para `comercial@nuyhealth.com.br`; clicar no link para liberar o recebimento.
@@ -19,13 +18,17 @@
 - [ ] Lista de fornecedores na política (seção 7): hoje só FormSubmit. Completar com a validação jurídica: hospedagem (Vercel, EUA), e-mail do domínio (Hostinger) e os fornecedores do app (pagamento, IA, videochamada, mensagens, análise) quando forem contratados. Incluir também que o FormSubmit recebe o IP e dados técnicos de quem envia (observação do dev-reviewer, 2026-12-01).
 - [ ] **Definir o domínio final** e então: adicionar `<link rel="canonical">`, `og:url` e `og:image` (URL absoluta de `img/og-nuy-health.jpg`, 1200x630) no `index.html`; criar `sitemap.xml` (só `/`; termos e privacidade estão noindex) e acrescentar `Sitemap: https://DOMINIO/sitemap.xml` ao `robots.txt`; acrescentar `url` e `logo` ao JSON-LD.
 - [ ] Depois do domínio: redirecionar o domínio antigo `nuy4.vercel.app` para o final, para não haver conteúdo duplicado. Cadastrar no Search Console e enviar o sitemap.
-- [ ] Cliente informar horário e redes sociais: ligar os ícones do rodapé (`.redes` no `index.html`: trocar cada `<span role="img">` por `<a target="_blank" rel="noopener">`) e acrescentar `sameAs` no JSON-LD. Endereço não será publicado (decisão de 2026-11-30): criar o Perfil da Empresa no Google como empresa que atende na região (telefone igual ao site; o cadastro do CNPJ está com (79) 9114-6836, sem o 9).
+- [ ] Endereço não será publicado (decisão de 2026-11-30): criar o Perfil da Empresa no Google como empresa que atende na região (telefone igual ao site; o cadastro do CNPJ está com (79) 9114-6836, sem o 9).
 - [ ] Pós-revisão jurídica: trocar `noindex,nofollow` por `index,follow` em `termos-de-uso.html` e `politica-de-privacidade.html`.
 - [ ] Rodar Lighthouse móvel (mediana de 3) e PageSpeed Insights na URL publicada; esta varredura não mediu (Lighthouse não instalado).
 - [ ] Opcional: GSAP + ScrollTrigger + Lenis somam ~133 KB sem compressão; avaliar só se o INP/TBT de campo indicar problema.
 - [ ] Vercel (conta maiasb) suspensa por falta de forma de pagamento: regularizar, criar o projeto ligado a `maiasb/nuyhealthv2` e renomear `nuy4.vercel.app` → `nuyhealthv2` (pedido do Igor, 2026-11-30).
 
 ## Feito
+
+- 2026-12-05: redes sociais ligadas no rodapé (e-mail do Mário, 03/12/2026) e `sameAs` no JSON-LD.
+
+- 2026-12-05: decisões do cliente (04/12/2026): cidade continua escolhível pelo IBGE, já em Itabaiana/SE (QA-02/UX-06); parceiro mantém os 7 obrigatórios (UX-07). Política §2 e datas legais atualizadas para 05/12/2026.
 
 - 2026-12-01: aviso das páginas legais trocado de "Modelo para revisão jurídica" para "Versão preliminar, em revisão. Pode ser atualizada antes do lançamento." Retirar após a revisão do advogado ou na publicação definitiva.
 

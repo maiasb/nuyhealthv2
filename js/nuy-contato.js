@@ -285,7 +285,7 @@ function render(tipo, trocando, k) {
     r.addEventListener('click', () => { if (r.dataset.era) { r.checked = false; r.dataset.era = ''; } });
   });
   if (k && MOD[k]) { const c = form.querySelector(`[name="Atividades de interesse"][value="${MOD[k]}"]`); if (c) c.checked = true; }
-  carregaCidades(UF_PADRAO, form);
+  carregaCidades(UF_PADRAO, form, 'Itabaiana'); // começa na cidade do lançamento (decisão do cliente, 04/12/2026)
 }
 
 async function enviar(e) {
