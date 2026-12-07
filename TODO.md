@@ -4,7 +4,8 @@
 - (nada)
 
 ## Pendente
-- [ ] Cliente escolheu a v1 como principal (e-mail de 04/12/2026); a v2 serve de fonte de elementos e nuyhealth.com.br ficou com a v1 (07/12/2026). Decidir com o cliente se a v2 continua publicada. Se continuar: definir o endereço dela e então adicionar canonical, `og:url`/`og:image` absolutos, `sitemap.xml` + linha `Sitemap:` no `robots.txt`, `url`/`logo` no JSON-LD e redirecionar `nuy4.vercel.app`. Se não: despublicar (GitHub Pages e Vercel).
+- Fora do escopo por enquanto (decisão de 2026-12-07): Vercel e repositório do Igor. Itens retomados só quando o Caio pedir.
+- [ ] Cliente escolheu a v1 como principal (e-mail de 04/12/2026); a v2 serve de fonte de elementos e nuyhealth.com.br ficou com a v1 (07/12/2026). Decidir com o cliente se a v2 continua publicada. Se continuar: definir o endereço dela e então adicionar canonical, `og:url`/`og:image` absolutos, `sitemap.xml` + linha `Sitemap:` no `robots.txt`, `url`/`logo` no JSON-LD. Se não: despublicar do GitHub Pages.
 - [ ] Revisão (opcionais): cursor pula para o fim ao editar no meio do telefone; "+55" digitado à mão é cortado pela máscara; reverificar em aparelho real/Safari o foco ao fechar o modal.
 - [ ] Revisão (cosmético): link de WhatsApp no bloco "Telefone e WhatsApp" usa a classe `canal-email`.
 - [ ] UX-01: no celular o CTA principal tende a ficar abaixo da dobra (confirmar em aparelho); mover a foto para depois do botão.
@@ -14,13 +15,12 @@
 - [ ] Antes de divulgar: envio de teste combinado com o cliente. O primeiro envio manda o e-mail de ativação do FormSubmit para `comercial@nuyhealth.com.br`; clicar no link para liberar o recebimento.
 - [ ] Demais achados: `docs/ux/2026-11-30-auditoria-ux.md` e `docs/qa/2026-11-30-exploratorio.md`.
 - [ ] Encarregado de dados (validar com advogado/lgpd-specialist): seção removida da política em 2026-11-30 e contato dos direitos do titular trocado por comercial@nuyhealth.com.br. Decidir se a ORBE (ME) está dispensada pela Resolução CD/ANPD nº 2/2022 — a dispensa não vale para tratamento de alto risco (dados de saúde do app). Se não estiver, indicar o encarregado e recolocar a seção com nome e e-mail.
-- [ ] FormSubmit (provisório): adotado nos formulários e citado na política (seções 2 e 7). O site do fornecedor (operado sob a marca Devro LABS) não informa país, servidores nem retenção dos envios. Reavaliar por alternativa com garantias claras (ex.: endpoint próprio na Vercel enviando por e-mail transacional) quando houver backend ou antes do lançamento.
-- [ ] Lista de fornecedores na política (seção 7): hoje só FormSubmit. Completar com a validação jurídica: hospedagem (Vercel, EUA), e-mail do domínio (Hostinger) e os fornecedores do app (pagamento, IA, videochamada, mensagens, análise) quando forem contratados. Incluir também que o FormSubmit recebe o IP e dados técnicos de quem envia (observação do dev-reviewer, 2026-12-01).
+- [ ] FormSubmit (provisório): adotado nos formulários e citado na política (seções 2 e 7). O site do fornecedor (operado sob a marca Devro LABS) não informa país, servidores nem retenção dos envios. Reavaliar por alternativa com garantias claras (ex.: endpoint próprio enviando por e-mail transacional) quando houver backend ou antes do lançamento.
+- [ ] Lista de fornecedores na política (seção 7): hoje só FormSubmit. Completar com a validação jurídica: hospedagem (GitHub Pages, EUA), e-mail do domínio (Hostinger) e os fornecedores do app (pagamento, IA, videochamada, mensagens, análise) quando forem contratados. Incluir também que o FormSubmit recebe o IP e dados técnicos de quem envia (observação do dev-reviewer, 2026-12-01).
 - [ ] Endereço não será publicado (decisão de 2026-11-30): criar o Perfil da Empresa no Google como empresa que atende na região (telefone igual ao site; o cadastro do CNPJ está com (79) 9114-6836, sem o 9).
 - [ ] Pós-revisão jurídica: trocar `noindex,nofollow` por `index,follow` em `termos-de-uso.html` e `politica-de-privacidade.html`.
 - [ ] Rodar Lighthouse móvel (mediana de 3) e PageSpeed Insights na URL publicada; esta varredura não mediu (Lighthouse não instalado).
 - [ ] Opcional: GSAP + ScrollTrigger + Lenis somam ~133 KB sem compressão; avaliar só se o INP/TBT de campo indicar problema.
-- [ ] Vercel (conta maiasb) suspensa por falta de forma de pagamento: regularizar, criar o projeto ligado a `maiasb/nuyhealthv2` e renomear `nuy4.vercel.app` → `nuyhealthv2` (pedido do Igor, 2026-11-30).
 
 ## Feito
 
